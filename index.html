@@ -251,6 +251,12 @@ html.js .sim.in{opacity:1;transform:none}
 .lgs{display:flex;align-items:center;gap:24px}
 .lgs .cl{width:1px;height:110px;background:#ffffff26}
 .lgs .lg{height:36px;display:grid;place-items:center}
+/* V1 hero logos: fade in right after load, then the lines around them */
+html.js #lg1 .lg{opacity:0;transform:translateY(12px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+html.js #lg1 .cl{opacity:0;transform:scaleY(0);transition:opacity .7s var(--ease),transform .9s var(--ease)}
+.page.go #lg1 .lg{opacity:1;transform:none;transition-delay:calc(300ms + var(--i) * 70ms)}
+.page.go #lg1 .cl{opacity:1;transform:none;transition-delay:calc(1200ms + var(--i) * 60ms)}
+html.rm #lg1 .lg,html.rm #lg1 .cl{opacity:1;transform:none;transition:none}
 /* slider */
 .slider{left:60px;top:399px;width:1860px;height:740px;overflow:hidden}
 .strip{display:flex;gap:40px;transition:transform 1s var(--io);touch-action:pan-y;cursor:grab}
@@ -343,8 +349,8 @@ html.js .v2 .lgs.in .lg{opacity:1;filter:none}
 <header class="proto">
   <div class="nm"><svg viewBox="0 0 35 41" aria-hidden="true"><use href="#fl"/></svg>Found AI <span>· Homepage prototype</span></div>
   <div class="seg" role="group" aria-label="Choose version">
-    <button id="b1" aria-pressed="true" data-v="v1"><b>V1</b><i>Field · zetta-joule motion</i></button>
-    <button id="b2" aria-pressed="false" data-v="v2"><b>V2</b><i>FOB layout · FOB motion</i></button>
+    <button id="b1" aria-pressed="true" data-v="v1"><b>V1</b></button>
+    <button id="b2" aria-pressed="false" data-v="v2"><b>V2</b></button>
   </div>
   <span class="ref" id="ref">Desktop 1920 design, scaled to window</span>
   <button class="rp" id="rp">Replay intro</button>
@@ -720,7 +726,8 @@ addEventListener('resize', () => { fit(); measure(); tick(true); });
 /* ---------- logos (rendered from Figma, 71% opacity baked in) ---------- */
 const LOGOS = [['anthropic',94.57,10.71],['openai',77.32,19.03],['google',63.26,20.76],['microsoft',83.07,17.85],['amazon',66.46,22.26],['databricks',92.02,14.56],['snowflake',86.27,19.54],['esri',56.23,20.08]];
 const lg = ([n, w, h]) => `<div class="lg" style="width:${w}px"${n === 'amazon' ? ' data-pt' : ''}><img src="img/logo-${n}.webp" alt="${n[0].toUpperCase() + n.slice(1)}" style="width:${w}px;height:${h}px"></div>`;
-$('#lg1').innerHTML = LOGOS.map(l => '<i class="cl"></i>' + lg(l).replace('<div class="lg"', '<div class="lg" data-r="up"')).join('');
+// V1 hero logo row: logos fade in first on load, then the divider lines around them (CSS, driven by .page.go)
+$('#lg1').innerHTML = LOGOS.map((l, i) => `<i class="cl" style="--i:${i}"></i>` + lg(l).replace('<div class="lg"', `<div class="lg" style="--i:${i}"`)).join('');
 $('#lg2').innerHTML = LOGOS.map(lg).join('');
 
 /* ---------- text splitting ---------- */
