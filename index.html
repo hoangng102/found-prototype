@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en" class="js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Found AI homepage prototype</title>
+<meta name="claude:search" content="An interactive desktop prototype of two homepage directions for Found AI, an industrial decision intelligence company. A sticky bar at the top switches between Version 1, with character reveals, expanding full-bleed images and a card slider, and Version 2, with rolling number counters, decoding labels, a sticky image column and a floating call-to-action. It reads like a scroll-animated marketing website mock-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Geist:wght@400;500&family=JetBrains+Mono:wght@500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Fonts: real families first (used if installed locally), Google stand-ins after */
+:root{
+  --hd:"Roobert","Hanken Grotesk",system-ui,sans-serif;
+  --ev:"TWK Everett","Geist",system-ui,sans-serif;
+  --jb:"JetBrains Mono",ui-monospace,monospace;
+  --plex:"IBM Plex Mono",ui-monospace,monospace;
+  --z:.75; --bz:64px; --bar:48px;
+  --lime:#c6f04a; --ink:#0b0b0b; --night:#0b0d10;
+  --ease:cubic-bezier(.16,1,.3,1); --io:cubic-bezier(.77,0,.18,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:hidden;background:#0b0d10}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;padding-top:var(--bar);background:#0b0d10;color:#0b0b0b;font-family:var(--hd);-webkit-font-smoothing:antialiased}
+img{display:block}
+p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* ---------- prototype bar (not part of the design) ---------- */
+.proto{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:100;display:flex;align-items:center;gap:16px;padding:0 16px;background:#0b0d10;color:#f2f3ef;font:500 13px/1 "Geist",system-ui,sans-serif;border-bottom:1px solid #ffffff1f}
+.proto .nm{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.proto .nm svg{width:14px;height:17px}
+.proto .nm span{opacity:.6}
+.seg{display:flex;gap:2px;padding:3px;border-radius:8px;background:#ffffff14;margin:0 auto}
+.seg button{height:34px;padding:0 14px;border-radius:6px;color:#f2f3efb3;white-space:nowrap;transition:background .25s,color .25s}
+.seg button:hover{color:#fff}
+.seg button[aria-pressed=true]{background:#f2f3ef;color:#0b0d10}
+.seg b{font-weight:500}.seg i{font-style:normal;opacity:.55;margin-left:6px}
+.proto .ref{opacity:.55;white-space:nowrap}
+.proto .rp{height:34px;padding:0 12px;border-radius:6px;border:1px solid #ffffff2e;white-space:nowrap}
+.proto .rp:hover{background:#ffffff14}
+.proto button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@media(max-width:900px){.proto .ref,.proto .nm span{display:none}.seg i{display:none}}
+
+/* ---------- stage ---------- */
+.page{width:1920px;zoom:var(--z);position:relative;background:#fff}
+.page[hidden]{display:none}
+html.js:not(.ready) .page{visibility:hidden}
+.sec{position:relative;width:1920px;overflow:clip}
+.foot{overflow:visible;z-index:3}
+.fxfab{position:fixed;right:24px;bottom:24px;z-index:160;width:52px;height:52px;border-radius:50%;background:#0b0d10;color:#baee23;display:grid;place-items:center;box-shadow:0 8px 24px #0006;border:1px solid #ffffff2e;cursor:grab;touch-action:none;transition:transform .2s}
+.fxfab:hover{transform:scale(1.06)}
+.fxfab.drag{cursor:grabbing;transform:scale(1.1)}
+.fxfab svg{width:19px;height:23px;fill:currentColor}
+.fxfab[aria-expanded=true]{background:#baee23;color:#0b0d10}
+.fxfab:focus-visible,.fxp button:focus-visible,.fxp input:focus-visible{outline:2px solid #baee23;outline-offset:2px}
+.fxp{position:fixed;z-index:159;width:320px;max-height:calc(100vh - 72px);overflow:auto;background:#0b0d10f7;color:#f2f3ef;border:1px solid #ffffff1f;border-radius:12px;padding:16px;font:500 12px/1.45 "Geist",system-ui,sans-serif;box-shadow:0 20px 50px #0009}
+.fxp[hidden]{display:none}
+.fxp{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.fxp .lb{margin:10px 0 -2px;opacity:.8}
+.fxp .sg.dir button{font-size:14px}
+#fxgrow[hidden],#fxpix[hidden]{display:none}
+.fxp .hd{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.fxp .x{width:28px;height:28px;border-radius:6px;opacity:.7}.fxp .x:hover{opacity:1;background:#ffffff14}
+.fxp h4{font:500 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.5;margin:18px 0 8px}
+.fxp .syms{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.fxp .sy{aspect-ratio:1;border-radius:8px;border:1px solid #ffffff26;display:grid;place-items:center;background:#ffffff08;transition:border-color .2s,background .2s}
+.fxp .sy svg{width:58%;height:58%;fill:#f2f3ef66}
+.fxp .sy[aria-pressed=true]{border-color:#baee23;background:#baee231a}
+.fxp .sy[aria-pressed=true] svg{fill:#baee23}
+.fxp .rw{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin:8px 0}
+.fxp .rw label{opacity:.8}
+.fxp .rw output{font:500 11px/1 "JetBrains Mono",monospace;opacity:.7}
+.fxp input[type=range]{grid-column:1/-1;width:100%;accent-color:#baee23}
+.fxp .sg{display:flex;gap:2px;padding:2px;border-radius:7px;background:#ffffff14;margin:8px 0}
+.fxp .sg button{flex:1;height:28px;border-radius:5px;color:#f2f3efb3}
+.fxp .sg button[aria-pressed=true]{background:#f2f3ef;color:#0b0d10}
+.fxp .act{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.fxp .bt{height:32px;padding:0 12px;border-radius:6px;border:1px solid #ffffff2e}
+.fxp .bt:hover{background:#ffffff14}
+.fxp .bt.pri{background:#baee23;color:#0b0d10;border-color:#baee23}
+.fxp .note{opacity:.5;font-size:11px;margin-top:6px}
+.pxc{position:absolute;inset:0;width:100%;height:100%;z-index:99999;pointer-events:none;opacity:0}
+.fpc{display:none;pointer-events:none}
+html.fp-logo .fpc{display:block}
+.rays{left:0;top:0;width:1920px;height:1755px;pointer-events:none;opacity:0}
+.glogo .lglow{position:absolute;inset:0;pointer-events:none;opacity:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;background:radial-gradient(260px circle at var(--gx,-999px) var(--gy,-999px),#c5d600 0,#c5d600d9 45%,#c5d60000 100%)}
+html.fp-logo .flogo{visibility:hidden}
+.flogo{will-change:transform}
+.flogo svg{overflow:hidden;display:block}
+.flogo .fp{transform-box:view-box}
+.blinds{position:relative;width:1920px;height:600px;background:#0b0d10;display:flex;flex-direction:column;z-index:2}
+.blinds i{flex:1;background:#baee23;transform-origin:top;will-change:transform}
+.a{position:absolute}
+.ph{overflow:hidden;border-radius:4px}
+.ph .pi{width:100%;height:100%;will-change:transform}
+[data-s=drift],[data-s=expand],[data-s=expand] .pi,.hero .bg .pi{will-change:transform}
+.ph img{width:100%;height:100%;object-fit:cover}
+.nw{white-space:nowrap}.pre{white-space:pre}
+
+/* type, from Figma text styles */
+.mono{font:500 16px/1.2 var(--jb);text-transform:uppercase}
+.mono12{font:500 12px/1.2 var(--jb);text-transform:uppercase}
+.cap{font:400 12px/1.4 var(--plex);letter-spacing:.2px;text-transform:uppercase;color:#0e11168c}
+.ev14{font:400 14px/1.46 var(--ev);letter-spacing:-.1px}
+.ev17{font:400 17px/1.5 var(--ev);letter-spacing:-.1px}
+.ev21{font:400 21px/1.42 var(--ev);letter-spacing:-.2px}
+.r14{font:400 14px/1.46 var(--hd);letter-spacing:-.1px}
+.r16{font:400 16px/1.5 var(--hd);letter-spacing:-.1px}
+.r17{font:400 17px/1.5 var(--hd);letter-spacing:-.1px}
+.r18{font:400 18px/1.5 var(--hd)}
+.r20{font:400 20px/1.5 var(--hd)}
+.r24{font:400 24px/1.28 var(--hd)}
+.r30{font:400 30px/1.18 var(--hd);letter-spacing:-.6px}
+.m16u{font:500 16px/1.2 var(--hd);text-transform:uppercase}
+.m24{font:500 24px/1.2 var(--hd);letter-spacing:-.4px}
+.m32{font:500 32px/1.18 var(--hd);letter-spacing:-.4px}
+.s40{font:600 40px/1.18 var(--hd);letter-spacing:-.4px}
+.s60{font:600 60px/1 var(--hd);letter-spacing:-4px}
+.m60{font:500 60px/1 var(--hd);letter-spacing:-4px}
+.s72{font:600 72px/.9 var(--hd);letter-spacing:-4px}
+.s160{font:600 160px/.92 var(--hd);letter-spacing:-8px}
+.l160{font:300 160px/.92 var(--hd);letter-spacing:-8px}
+
+/* ---------- shared UI from the design ---------- */
+.act{display:flex;gap:4px}
+.act .ic{width:52px;height:52px;border-radius:2px;background:var(--lime);display:grid;place-items:center;overflow:hidden;color:#0e1116}
+.act .ic span{display:block;transition:transform .45s var(--io)}
+.act.dk .lb{border-color:#ffffff33;color:#f2f3ef}
+.act .lb{height:52px;padding:13px 16px;border:1px solid #0e11162e;border-radius:2px;color:#0e1116;white-space:nowrap;transition:background .3s}
+.act:hover .lb{background:#0e11160a}
+.act.dk:hover .lb{background:#ffffff14}
+.act:hover .ic span{animation:arw .55s var(--io)}
+@keyframes arw{0%{transform:none}45%{transform:translate(140%,-140%)}46%{transform:translate(-140%,140%)}100%{transform:none}}
+.lm{display:inline-flex;gap:.25em;align-items:baseline}
+.lm .ar{display:inline-block;transition:transform .35s var(--ease)}
+a:hover .lm .ar,.lm:hover .ar{transform:translate(3px,-3px)}
+
+/* ---------- reveal system ---------- */
+html.js [data-r=up]{opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease),transform 1.2s var(--ease)}
+html.js [data-r=up].in{opacity:1;transform:none}
+html.js [data-r=fade]{opacity:0;transition:opacity 1.2s var(--ease)}
+html.js [data-r=fade].in{opacity:1}
+/* chars */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .06em .14em 0;margin:0 -.06em -.14em 0}
+.c{display:inline-block;transform:translateY(115%);transition:transform 1s var(--ease)}
+.in .c,.c.in{transform:none}
+/* lines */
+.ln{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
+.li{display:block;transform:translateY(110%);transition:transform 1.1s var(--ease)}
+.in .li{transform:none}
+/* images: V1 curtain */
+html.js [data-r=clip]{clip-path:inset(100% 0 0 0 round 4px);transition:clip-path 1.4s var(--io)}
+html.js [data-r=clip].in{clip-path:inset(0 0 0 0 round 4px)}
+html.js [data-r=clip] img{transform:scale(1.3);transition:transform 1.9s var(--ease)}
+html.js [data-r=clip].in img{transform:none}
+/* images: V2 focus-in */
+html.js [data-r=wipe]{clip-path:inset(7% 7% 7% 7% round 4px);opacity:0;transition:clip-path 1.3s var(--ease),opacity .8s var(--ease)}
+html.js [data-r=wipe].in{clip-path:inset(0 0 0 0 round 4px);opacity:1}
+html.js [data-r=wipe] img{transform:scale(1.18);filter:blur(10px);transition:transform 1.6s var(--ease),filter 1s var(--ease)}
+html.js [data-r=wipe].in img{transform:none;filter:none}
+/* ruled rows: line draws, content rises */
+.row:not(.a){position:relative}
+.row::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--rc,#0e111629)}
+html.js .row[data-r]::before{transform:scaleX(0);transform-origin:left;transition:transform 1.3s var(--io);transition-delay:inherit}
+html.js .row[data-r]>*{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform 1s var(--ease);transition-delay:inherit}
+html.js .row[data-r].in::before{transform:none}
+html.js .row[data-r].in>*{opacity:1;transform:none}
+html.js .rule[data-r]{transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--io)}
+html.js .rule[data-r].in{transform:none}
+/* odometer */
+.od{display:inline-flex;align-items:flex-start}
+.od .col{display:inline-block;height:1lh;overflow:hidden}
+.od .st{display:flex;flex-direction:column;transition:transform 2s cubic-bezier(.22,1,.36,1)}
+.od .st span{display:block;height:1lh}
+/* words that light up while scrolling */
+.wd{opacity:.14;transition:opacity .25s linear}
+.wd.on{opacity:1}
+
+html.js [data-r=scr]{opacity:0;transition:opacity .3s}
+html.js [data-r=scr].in{opacity:1}
+html.js [data-r=logo]{clip-path:inset(100% 0 0 0)}
+.lg[data-pt] img{margin-top:5.4px}
+.strip,.strip img{user-select:none;-webkit-user-drag:none}
+html.rm *{transition:none!important;animation:none!important}
+html.rm [data-r=logo]{clip-path:none}
+
+/* ======================= V1 ======================= */
+.v1 .hero{height:1080px;background:#0b0d10}
+.v1 .hero .bg{inset:0;width:1919px;height:1080px;overflow:hidden}
+.hdr{position:fixed;left:0;top:var(--bz);width:1920px;height:107px;z-index:20;color:#fff;transition:transform .6s var(--io),background .4s}
+.hdr.up{transform:translateY(-110%)}
+.hdr.solid{background:#0b0d10f2}
+.hdr .logo{left:60px;top:33.18px;width:34.14px;height:40.64px}
+.hdr .logo svg{width:100%;height:100%}
+.v1 .nav{left:calc(50% + .5px);top:44px;transform:translateX(-50%);display:flex;gap:32px;font:500 16px/1.2 var(--hd);letter-spacing:.2px;white-space:nowrap}
+.v1 .acts{right:60px;top:50%;transform:translateY(-50%);display:flex;gap:6px}
+.v1 .acts a{display:block;padding:12px 14px;overflow:hidden}
+.v1 .acts .dm{background:#fff;color:#111}
+/* letter roll hover */
+.roll{display:inline-flex}
+.rc{display:inline-block;height:1.2em;overflow:hidden;white-space:pre}
+.rc>span{display:flex;flex-direction:column;transition:transform .5s var(--io)}
+.rc>span>span{height:1.2em}
+a:hover .rc>span,button:hover .rc>span{transform:translateY(-50%)}
+.hdr a,.hdr button{opacity:0;transform:translateY(-14px);transition:opacity .8s var(--ease),transform .9s var(--ease)}
+.page.go .hdr a,.page.go .hdr button{opacity:1;transform:none}
+.tabs{display:flex;gap:4px;align-items:center}
+.tab{display:flex;flex-direction:column;gap:12px;align-items:center;color:#fff}
+.tab p{width:100%;text-align:center}
+.trk{height:2px;width:100%;background:#ffffff3d;display:flex}
+.trk i{display:block;height:2px;width:30px;background:#fff}
+.tab{transition:width .8s var(--io)}
+.tab p{transition:opacity .5s;white-space:nowrap;overflow:hidden}
+.tab .trk i{width:0}
+.hero.in .tab.on .trk i{animation:fill 7s linear both}
+.tab:not(.on) p{opacity:.4}
+.tab:not(.on):hover p{opacity:.8}
+.sl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sl:not(.on){visibility:hidden}
+.v1 .hero .bg .sl{transform:scale(1.18);transition:transform 2.6s cubic-bezier(.2,.7,.1,1)}
+.v1 .hero.in .bg .sl{transform:none}
+.sim.off{opacity:0!important;transform:translateX(60px)!important;pointer-events:none}
+.rs .c{transition:none!important;transform:translateY(115%)!important}
+.l19 i.go{animation:prg 6s linear both}
+@keyframes fill{from{width:30px}to{width:100%}}
+.sim{left:953px;top:290px;width:420px;padding:20px 24px 22px;display:flex;flex-direction:column;gap:10px;background:#0e1112e6;backdrop-filter:blur(12px);border:1px solid #ffffff1f;color:#f2f3ef}
+html.js .sim{opacity:0;transform:translateX(60px);transition:opacity 1.1s var(--ease),transform 1.3s var(--ease)}
+html.js .sim.in{opacity:1;transform:none}
+.sim .tm{display:flex;gap:14px;align-items:center;font:500 48px/1.04 var(--hd);letter-spacing:-1.2px;white-space:nowrap}
+.sim .tm .o{color:#f2f3ef80}
+.sim .tm .arr{font-size:26px;line-height:1.18;letter-spacing:-.4px;color:var(--lime)}
+.sim.in .arr{animation:nudge 2.4s 2s var(--io) infinite}
+@keyframes nudge{0%,60%,100%{transform:none}30%{transform:translateX(6px)}}
+.sim .ptr{position:absolute;left:421px;top:197px;width:150px;height:150px;overflow:visible;pointer-events:none}
+.sim .ptr .ln{fill:none;stroke:var(--lime);stroke-width:1.5;stroke-dasharray:4 4;clip-path:inset(0 100% 0 0);transition:clip-path 1s var(--io) .5s}
+.sim .ptr .tg{fill:none;stroke:var(--lime);stroke-width:1.5;transform-origin:106px 108px;transform:scale(1.8);opacity:0;transition:transform .7s var(--io) 1.2s,opacity .4s 1.2s}
+.sim .ptr circle{fill:var(--lime);stroke:none}
+.sim.in:not(.off) .ptr .ln{clip-path:inset(0 0 0 0);animation:ants 1.2s linear infinite}
+.sim.in:not(.off) .ptr .tg{transform:none;opacity:1;animation:tgp 2.4s 2s var(--io) infinite}
+@keyframes ants{to{stroke-dashoffset:-16}}
+@keyframes tgp{0%,100%{transform:none}50%{transform:scale(.86)}}
+.sim.off .ptr .ln,.sim.off .ptr .tg{transition-duration:.25s;transition-delay:0s}
+.sim.off{transition-duration:.45s,.5s}
+.sim .t1{font:500 21px/1.42 var(--hd);letter-spacing:-.2px}
+.sim .t2{font:500 14px/1.46 var(--hd);letter-spacing:-.1px;color:#f2f3efbf}
+.lgs{display:flex;align-items:center;gap:24px}
+.lgs .cl{width:1px;height:110px;background:#ffffff26}
+.lgs .lg{height:36px;display:grid;place-items:center}
+/* slider */
+.slider{left:60px;top:399px;width:1860px;height:740px;overflow:hidden}
+.strip{display:flex;gap:40px;transition:transform 1s var(--io);touch-action:pan-y;cursor:grab}
+.strip.drag{transition:none;cursor:grabbing}
+.card{flex:none;width:600px;height:720px;background:#f3f5f7;border-radius:4px;overflow:hidden;position:relative}
+.card .ph{position:absolute;left:0;top:0;width:600px;height:400px;border-radius:0}
+.card .ph img{transition:transform 1.2s var(--ease)}
+.card:hover .ph img{transform:scale(1.06)}
+.card .bd{position:absolute;left:0;top:400px;width:600px;height:320px;padding:32px;display:flex;flex-direction:column;justify-content:space-between}
+.card .tx{display:flex;flex-direction:column;gap:12px}
+.ctl{display:flex;gap:8px}
+.ctl button{width:46px;height:46px;display:grid;place-items:center;background:#e3e3e3;color:#0e1116;transition:background .3s,transform .3s}
+.ctl button.nx{background:var(--lime)}
+.ctl button:hover{transform:translateY(-2px)}
+.ctl button:disabled{opacity:.35;transform:none;cursor:default}
+.prog{left:140px;top:1182px;width:1540px;height:1px;background:#0e111629}
+.prog i{display:block;height:1px;background:#0e1116;width:25%;transition:width 1s var(--io)}
+.steps{display:flex;gap:40px}
+.steps .row{flex:1 0 0;display:flex;flex-direction:column;gap:12px;padding:20px 32px 20px 0;--rc:#0e111633}
+
+/* ======================= V2 ======================= */
+.v2 .hero{height:1080px;background:#0b0d10}
+.v2 .hero .bg{inset:0;overflow:hidden}
+.v2 .hero .bg .pi{width:100%;height:100%}
+.v2 .hero .bg img{width:100%;height:100%;object-fit:cover;transform:scale(1.1);filter:blur(14px);transition:transform 2.4s var(--ease),filter 1.6s var(--ease)}
+.v2 .hero.in .bg img{transform:none;filter:none}
+.l18{left:0;top:539.5px;width:1920px;height:1px;background:#ffffff33;transform:scaleX(0);transform-origin:left;transition:transform 1.6s var(--io) .3s}
+.hero.in .l18{transform:none}
+.l19{left:0;top:539.5px;width:1920px;height:1px;overflow:hidden}
+.l19 i{display:block;height:1px;width:0;background:#fff}
+@keyframes prg{from{width:0}to{width:100%}}
+.v2 .acts{right:60px;top:50%;transform:translateY(-50%);display:flex;gap:6px}
+.v2 .acts a{display:flex;gap:4px;align-items:center;padding:12px 14px;font:500 16px/1.2 var(--hd);text-transform:uppercase;white-space:nowrap}
+.v2 .acts .dm{background:#fff;color:#000}
+.burg{left:50%;top:calc(50% + .5px);width:20px;height:20px;margin:-10px 0 0 -10px}
+.burg svg{width:20px;height:20px;transition:transform .4s var(--io)}
+.burg:hover svg{transform:scaleX(.7)}
+.thumbs{right:61px;top:563px;display:flex;gap:8px}
+.thumbs button{width:80px;height:60px;display:block;position:relative}
+.thumbs svg{display:block;width:80px;height:60px;overflow:visible}
+.thumbs image{filter:grayscale(1);transition:filter .6s var(--ease)}
+.thumbs .bd{opacity:0;transition:opacity .4s}
+.thumbs button[aria-current=true] image{filter:none}
+.thumbs button[aria-current=true] .bd{opacity:1}
+.thumbs button:not([aria-current=true]):hover image{filter:grayscale(.4)}
+.thumbs button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+
+html.js .thumbs button{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform 1s var(--ease)}
+html.js .thumbs.in button{opacity:1;transform:none}
+.v2 .lgs{gap:40px;height:64px}
+.v2 .lgs .lg{height:64px}
+html.js .v2 .lgs .lg{opacity:0;filter:blur(8px);transition:opacity 1s var(--ease),filter 1s var(--ease)}
+html.js .v2 .lgs.in .lg{opacity:1;filter:none}
+.meta{height:64px;background:#fff}
+.meta p{top:calc(50% - 12px)}
+.fcta{left:60px;top:440px;z-index:15;display:flex;gap:12px;align-items:center;padding:4px 16px 4px 4px;background:#fff;border:1px solid #e6e6e6;border-radius:4px;transition:box-shadow .4s,padding .4s var(--ease)}
+.fcta .th{width:80px;height:48px;border-radius:2px;overflow:hidden}
+.fcta .th img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.fcta:hover{padding-right:24px}
+.fcta:hover .th img{transform:scale(1.12)}
+.fcta.fly{box-shadow:0 10px 30px #0b0d1014}
+.v2 .ind{left:60px;top:364px;display:flex;gap:30px}
+.v2 .ind article{width:450px;display:flex;flex-direction:column;gap:20px}
+.v2 .ind .ph img{transition:transform 1.2s var(--ease)}
+.v2 .ind article:hover .ph img,.st4 article:hover .ph img{transform:scale(1.05)}
+.v2 .ul{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s var(--io)}
+.v2 a:hover .ul,.v2 .ul:hover{background-size:100% 1px}
+.stk{left:30px;top:31px;width:900px;height:2199px}
+.stk .ph{position:sticky;top:var(--bz);width:900px;height:var(--vhd,1000px)}
+.stat{height:600px;padding:30px 60px 30px 30px;display:flex;flex-direction:column;justify-content:space-between;--rc:#e6e6e6}
+.st4{left:960px;width:960px;padding:0 60px 0 30px;display:flex;gap:30px}
+.st4 article{flex:1 0 0;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.st4 .ph img{transition:transform 1.2s var(--ease)}
+.sc4{width:420px;padding-top:60px;display:flex;flex-direction:column;gap:10px;--rc:#ffffff26}
+.fcol{display:flex;flex-direction:column;gap:10px}
+/* full-screen menu (V2) */
+.mnu{position:fixed;inset:var(--bar) 0 0 0;z-index:90;background:#0b0d10;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 calc(60px * var(--z));visibility:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .8s var(--io),visibility 0s .8s}
+.mnu.open{visibility:visible;clip-path:inset(0);transition:clip-path .8s var(--io)}
+.mnu a{display:block;font:600 calc(96px * var(--z))/1 var(--hd);letter-spacing:calc(-5px * var(--z));overflow:hidden;padding-bottom:.08em}
+.mnu a span{display:block;transform:translateY(110%);transition:transform 1s var(--ease)}
+.mnu.open a span{transform:none}
+.mnu a:hover{color:var(--lime)}
+.mnu .x{position:absolute;right:calc(60px * var(--z));top:calc(40px * var(--z));font:500 calc(16px * var(--z))/1 var(--hd);text-transform:uppercase;padding:12px 14px;border:1px solid #ffffff3d}
+.mnu .x:focus-visible,.mnu a:focus-visible{outline:2px solid var(--lime)}
+</style>
+<style>.fxfab,.fxp{display:none!important}</style>
+</head>
+<body>
+
+<header class="proto">
+  <div class="nm"><svg viewBox="0 0 35 41" aria-hidden="true"><use href="#fl"/></svg>Found AI <span>· Homepage prototype</span></div>
+  <div class="seg" role="group" aria-label="Choose version">
+    <button id="b1" aria-pressed="true" data-v="v1"><b>V1</b><i>Field · zetta-joule motion</i></button>
+    <button id="b2" aria-pressed="false" data-v="v2"><b>V2</b><i>FOB layout · FOB motion</i></button>
+  </div>
+  <span class="ref" id="ref">Desktop 1920 design, scaled to window</span>
+  <button class="rp" id="rp">Replay intro</button>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="tc"><path d="M0 4Q0 0 4 0L68.34 0Q70 0 71.17 1.17L78.83 8.83Q80 10 80 11.66L80 56Q80 60 76 60L4 60Q0 60 0 56Z"/></clipPath>
+    <g id="fl">
+      <path id="fl1" d="M21.9957 0.0129314C25.2222 0.0129314 28.4486 0.01251 31.6753 0.0141958C31.8782 0.0141958 32.0838 0.0116671 32.2828 0.0441192C32.8638 0.138525 33.2902 0.615192 33.2923 1.22672C33.3015 4.14361 33.3027 7.06052 33.2897 9.97741C33.2869 10.6505 32.7633 11.1689 32.1067 11.195C31.5932 11.2152 31.0792 11.2043 30.5655 11.2043C24.5305 11.206 18.4956 11.2055 12.4612 11.2093C11.2575 11.2102 10.3443 11.9119 10.0901 13.0334C10.0382 13.2618 10.0281 13.5046 10.0277 13.7406C10.0217 15.869 10.0221 17.9969 10.0201 20.1253C10.0193 21.101 9.485 21.6732 8.5577 21.675C6.17971 21.6803 3.80173 21.6813 1.42333 21.6795C0.464253 21.6787 0 21.1823 0 20.1724C0 17.6938 0 15.2149 0.00120685 12.7358C0.00120685 11.7378 0.502873 11.2161 1.46759 11.2156C3.535 11.2144 5.60241 11.2173 7.66983 11.2156C9.1547 11.2144 10.08 10.2438 10.0832 8.68102C10.0876 6.57796 10.1367 4.47278 10.0736 2.37182C10.0245 0.743735 11.0854 -0.0169919 12.3526 0.000287715C15.5666 0.0436977 18.7817 0.0146172 21.9962 0.0146172L21.9957 0.0129314Z" fill="currentColor"/>
+      <path id="fl2" d="M18.8266 29.7843C16.8523 29.7843 14.8776 29.7843 12.9033 29.7843C11.4031 29.7843 10.4577 30.7735 10.4562 32.3561C10.4538 34.597 10.4582 36.8378 10.4562 39.0787C10.455 40.1142 9.97333 40.6175 8.99216 40.6178C6.45026 40.6178 3.90837 40.6178 1.36608 40.6162C0.450981 40.6157 0 40.1319 0 39.1604C0.000796347 36.5567 0.000398645 33.9525 0.00159277 31.3488C0.00199081 30.3251 0.494766 29.8134 1.47275 29.8143C3.71931 29.8155 5.96546 29.8193 8.21201 29.8151C9.65967 29.8126 10.5831 28.826 10.5835 27.3007C10.5835 25.6233 10.5799 23.9455 10.5911 22.2681C10.6026 20.5216 11.585 19.5067 13.2381 19.5076C17.0924 19.5093 20.9465 19.5088 24.8009 19.5097C25.8151 19.5097 26.2386 19.9611 26.2389 21.0446C26.2389 23.473 26.2389 25.9019 26.2369 28.3303C26.2361 29.2853 25.7616 29.7869 24.8566 29.7877C22.8464 29.7894 20.8367 29.7881 18.8266 29.7881V29.7843Z" fill="currentColor"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- ======================= V1 · zetta-joule motion ======================= -->
+<main class="page v1" id="v1">
+
+  <div class="hdr" id="h1">
+    <a class="logo a" href="#v1" aria-label="Found home"><svg viewBox="0 0 34.14 40.64" preserveAspectRatio="none"><use href="#fl"/></svg></a>
+    <nav class="nav a" aria-label="Main">
+      <a href="#v1" data-roll>Solutions</a><a href="#v1" data-roll>Refinery</a><a href="#v1" data-roll>Evals</a><a href="#v1" data-roll>People &amp; Processes</a><a href="#v1" data-roll>Company</a>
+    </nav>
+    <div class="acts a">
+      <a href="#v1" class="mono" data-roll>WORKSHOP</a>
+      <a href="#v1" class="mono dm" data-roll>Book a demo ↗</a>
+    </div>
+  </div>
+
+  <!-- 01 / Hero · Field (dark topo) -->
+  <section class="sec hero" data-r="hero" style="height:1080px">
+    <div class="bg a" id="bg1"><div class="pi" style="width:100%;height:100%"></div></div>
+    <div class="a" style="left:0;top:402px;width:1920px;height:678px;background:linear-gradient(#0b0d1000,#0b0d10eb)"></div>
+    <div class="a" style="left:60px;bottom:171px;width:714px;display:flex;flex-direction:column;gap:32px">
+      <div class="tabs" id="tabs1" data-r="up" data-d="500"></div>
+      <p class="s72" style="color:#fff" id="hh1" data-r="ch" data-d="250">Found is the future of American Industry</p>
+    </div>
+    <div class="sim a" id="sim1" data-r="sim" data-d="900">
+      <p class="mono12 pre">INSPECTION   /   SIMULATION</p>
+      <div class="tm"><span class="o" data-scr="digits">16:20</span><span class="arr">→</span><span data-scr="digits">15:40</span></div>
+      <p class="t1">Blade 06 will miss pickup</p>
+      <p class="t2">Move inspection to open Bay 02 to clear the blade for the 16:00 pickup.</p>
+      <svg class="ptr" viewBox="0 0 150 150" aria-hidden="true">
+        <path class="ln" d="M0 8H91Q106 8 106 23V108"/>
+        <g class="tg"><path d="M88 98V90H96M116 90H124V98M124 118V126H116M96 126H88V118"/><circle cx="106" cy="108" r="4"/></g>
+      </svg>
+    </div>
+    <div class="a rule" data-r="draw" data-d="700" style="left:0;top:969px;width:1920px;height:1px;background:#ffffff26"></div>
+    <div class="a" style="left:60px;top:970px;padding:24px 0">
+      <p class="r24" style="color:#fff;width:710px" data-r="ln" data-d="1000">Found connects equipment, orders, and teams to show where production slows down and what to fix first.</p>
+    </div>
+    <div class="a lgs" id="lg1" data-st="70" data-d="1100" style="right:-.19px;top:1025px;transform:translateY(-50%);padding-right:60px"></div>
+    <div class="a" style="left:0;top:1079px;width:1920px;height:1px;background:#ffffff26"></div>
+  </section>
+
+  <!-- 02 / Statement · two column -->
+  <section class="sec" style="height:1250px">
+    <p class="a mono nw" style="left:60px;top:185px;color:#111;opacity:.5" data-r="fade">Decision intelligence for industrial operations</p>
+    <p class="a s60" style="left:760px;top:150px;width:1100px;color:#000" data-r="ln">When a shipment runs late or a line goes down, Found’s AI helps your team see what’s at risk and decide what to do next.</p>
+    <p class="a r24" style="left:60px;top:480px;width:474px;color:#000" data-r="ln" data-d="150">Found connects equipment, orders, and teams to show where production slows down and what to fix first.</p>
+    <div class="a ph" style="left:760px;top:480px;width:1100px;height:620px" data-r="clip" data-s="par" data-a="80"><div class="pi"><img src="img/campus-wide.webp" alt="Distribution campus at night (video poster)" loading="lazy"></div></div>
+  </section>
+
+  <!-- 03 / Refinery · definition strip -->
+  <section class="sec" style="height:1080px;background:#0e1116">
+    <div class="a" style="inset:0" data-s="expand"><div class="pi" style="width:100%;height:100%;overflow:hidden"><img src="img/v1-freighter.webp" alt="Lake freighter seen from above (video poster)" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div></div>
+    <div class="a rule" data-r="draw" style="left:60px;top:96px;width:1800px;height:1px;background:#ffffff3d"></div>
+    <p class="a mono nw" style="left:60px;top:192px;color:#fff;opacity:.5" data-r="fade" data-d="200">Refinery</p>
+    <p class="a s60" style="left:760px;top:157px;width:1100px;color:#fff" data-r="ch" data-d="200">Refinery combines the data in your systems with the rules your operators know by heart.</p>
+  </section>
+
+  <!-- 04 / Meet Refinery -->
+  <section class="sec" style="height:1520px">
+    <div class="a s72" style="left:60px;top:128px;width:600px;color:#000" data-r="ch"><p>Meet</p><p>Refinery</p></div>
+    <div class="a" style="left:1340px;top:140px;display:flex;flex-direction:column;gap:36px">
+      <p class="r24" style="width:520px;color:#000" data-r="ln">It builds an Operational Map of the people, equipment and orders behind each decision.</p>
+      <a href="#v1" class="act" data-r="up" data-d="250"><span class="ic ev17"><span>↗</span></span><span class="lb ev14">Explore Refinery</span></a>
+    </div>
+    <div class="a ph" style="left:60px;top:420px;width:1800px;height:700px" data-r="clip" data-s="par" data-a="120"><div class="pi"><img src="img/loading-bays-wide.webp" alt="Trucks at loading bays" loading="lazy"></div></div>
+    <p class="a r24" style="left:60px;top:1200px;width:600px;color:#000" data-r="ln">Take a steel shipment in Joliet. A delay at Door 03 puts the load 20 minutes past cutoff. Refinery checks the schedule and finds an opening at Door 06.</p>
+    <div class="a" style="left:1100px;top:1196px;width:760px;color:#000" data-st="120">
+      <div class="row" data-r="row" style="display:flex;padding:22px 0"><p class="r24" style="width:240px">Load</p><p class="r30 nw">4821 · Joliet, IL</p></div>
+      <div class="row" data-r="row" style="display:flex;padding:22px 0"><p class="r24" style="width:240px">Pickup</p><p class="r30 nw">Door 03 → Door 06</p></div>
+      <div class="row" data-r="row" style="display:flex;padding:22px 0"><p class="r24" style="width:240px">Arrival</p><p class="r30 nw">40 min earlier</p></div>
+    </div>
+  </section>
+
+  <!-- 05 / Industries · carousel -->
+  <section class="sec" style="height:1355px;background:#fff">
+    <div class="a" style="left:60px;top:150px;width:760px;display:flex;flex-direction:column;gap:20px">
+      <p class="mono" style="color:#111" data-r="fade">The decisions behind every shift</p>
+      <div class="s72" style="color:#000" data-r="ch"><p>Mining, shipping,</p><p>steel and more</p></div>
+    </div>
+    <p class="a r24" style="left:1100px;top:257px;width:760px;color:#000" data-r="ln">When an order changes or equipment goes down, the people on shift can see what’s at risk and pick the next move.</p>
+    <div class="a slider" data-r="up">
+      <div class="strip" id="strip" tabindex="0" aria-label="Industries, use left and right arrow keys">
+        <article class="card"><div class="ph"><img src="img/ind-quarry-wide.webp" alt="Quarry benches" loading="lazy"></div><div class="bd"><div class="tx"><p class="cap">MINING</p><p class="m32" style="color:#0b0b0b">Haul truck dispatch</p><p class="r20" style="color:#000">When a shovel goes down, dispatchers can reassign haul trucks and keep the mill supplied with the right mix of ore.</p></div><a href="#v1" class="r14 lm" style="color:#0e1116">Learn more <span class="ar">↗</span></a></div></article>
+        <article class="card"><div class="ph"><img src="img/ind-grain-wide.webp" alt="Grain loading into a ship" loading="lazy"></div><div class="bd"><div class="tx"><p class="cap">SHIPPING</p><p class="m32" style="color:#0b0b0b">Voyage planning</p><p class="r20" style="color:#000">Planners see which voyages are at risk and which port calls can move.</p></div><a href="#v1" class="r14 lm" style="color:#0e1116">Learn more <span class="ar">↗</span></a></div></article>
+        <article class="card"><div class="ph"><img src="img/ind-coils-wide.webp" alt="Steel coils" loading="lazy"></div><div class="bd"><div class="tx"><p class="cap">STEEL</p><p class="m32" style="color:#0b0b0b">Production scheduling</p><p class="r20" style="color:#000">Planners see which runs to move and what will still ship on time.</p></div><a href="#v1" class="r14 lm" style="color:#0e1116">Learn more <span class="ar">↗</span></a></div></article>
+        <article class="card"><div class="ph"><img src="img/v2-ind-tape.webp" alt="Prismatic reflective tape" loading="lazy"></div>
+          <p class="a cap nw" style="left:28px;top:432px">LOGISTICS</p>
+          <p class="a" style="left:28px;top:462px;width:540px;font:400 30px/1.18 var(--ev);letter-spacing:-.4px;color:#0e1116">Dock scheduling</p>
+          <p class="a ev14" style="left:28px;top:512px;width:500px;color:#0e11169e">Dispatchers switch doors before a load misses its cutoff.</p>
+          <a href="#v1" class="a ev14 pre lm" style="left:28px;top:664px;color:#0e1116">Learn more  <span class="ar">↳</span></a>
+        </article>
+      </div>
+    </div>
+    <p class="a r14 nw" style="left:60px;top:1172px;color:#0e1116" id="cnt">1 / 4</p>
+    <div class="a prog"><i id="pg"></i></div>
+    <div class="a ctl" style="left:1760px;top:1159px">
+      <button class="ev17" id="pv" aria-label="Previous card">←</button>
+      <button class="ev17 nx" id="nx" aria-label="Next card">→</button>
+    </div>
+  </section>
+
+  <!-- 06 / Approach · illustration -->
+  <section class="sec" style="height:1282px;background:#f3f5f7">
+    <div class="a" style="left:60px;top:150px;width:700px;display:flex;flex-direction:column;gap:20px">
+      <p class="mono" style="color:#111" data-r="fade">How we work with you</p>
+      <div class="s72" style="color:#000" data-r="ch"><p>Risk-free,</p><p>step by step</p></div>
+    </div>
+    <div class="a ph" style="left:760px;top:150px;width:1100px;height:560px" data-r="clip" data-s="par" data-a="90"><div class="pi"><img src="img/rail-wide.webp" alt="Rail terminal from above" loading="lazy"></div></div>
+    <div class="a steps" style="left:60px;top:790px;width:1800px" data-st="130">
+      <div class="row" data-r="row"><p class="cap nw">01</p><p class="m32 nw" style="color:#0b0b0b">Capture</p><p class="r20" style="color:#000">We trace a pickup with your dispatcher, from the first appointment to the moment the truck leaves the yard.</p></div>
+      <div class="row" data-r="row"><p class="cap nw">02</p><p class="m32 nw" style="color:#0b0b0b">Diagnose</p><p class="r20" style="color:#000">We find where time is lost. In Joliet, the queue at Door 03 would put the truck 20 minutes past cutoff.</p></div>
+      <div class="row" data-r="row"><p class="cap nw">03</p><p class="m32 nw" style="color:#0b0b0b">Deploy</p><p class="r20" style="color:#000">Refinery checks the dock schedule and suggests Door 06. The dispatcher reviews the change and approves it.</p></div>
+      <div class="row" data-r="row"><p class="cap nw">04</p><p class="m32 nw" style="color:#0b0b0b">Compound</p><p class="r20" style="color:#000">The next shift can see which door was available, why the team switched and how much time it saved.</p></div>
+    </div>
+    <a href="#v1" class="a act" style="left:60px;top:1080px" data-r="up"><span class="ic ev17"><span>↗</span></span><span class="lb r14">Book a risk-free workshop</span></a>
+  </section>
+
+  <!-- 07 / Customer story · steel -->
+  <section class="sec" style="height:1180px;background:#fff">
+    <p class="a mono nw" style="left:60px;top:168px;color:#111" data-r="fade">Customer story · Steel manufacturing</p>
+    <p class="a s72" style="left:760px;top:150px;width:868px;color:#000" data-r="ch">From a week of replanning to a few minutes.</p>
+    <p class="a l160 nw" style="left:60px;top:320px;color:#0e1116" data-r="count" data-to="150" data-pre="$" data-suf="M+">$150M+</p>
+    <p class="a r24" style="left:1100px;top:401px;width:760px;color:#000" data-r="ln">expected savings for this steel producer once planners can see which runs to move and what will still ship on time.</p>
+    <div class="a" style="left:60px;top:617px;display:flex;gap:16px" data-s="drift" data-a="160" data-st="90">
+      <div class="ph" style="width:300px;height:380px;flex:none" data-r="clip"><img src="img/story-inspection.webp" alt="Inspection floor" loading="lazy"></div>
+      <div class="ph" style="width:300px;height:380px;flex:none" data-r="clip"><img src="img/story-engineer.webp" alt="Quality engineer" loading="lazy"></div>
+      <div class="ph" style="width:300px;height:380px;flex:none" data-r="clip"><img src="img/story-coilstorage.webp" alt="Coil storage" loading="lazy"></div>
+      <div class="ph" style="width:300px;height:380px;flex:none" data-r="clip"><img src="img/story-rollingmill.webp" alt="Rolling mill" loading="lazy"></div>
+      <div class="ph" style="width:300px;height:380px;flex:none" data-r="clip"><img src="img/story-micrometer.webp" alt="Micrometer" loading="lazy"></div>
+      <div class="ph" style="width:300px;height:380px;flex:none" data-r="clip"><img src="img/story-hotcoil.webp" alt="Hot coil" loading="lazy"></div>
+    </div>
+    <a href="#v1" class="a r14 nw lm" style="left:60px;top:1066px;color:#0e1116" data-r="fade">Read the customer story <span class="ar">↗</span></a>
+  </section>
+
+  <!-- 08 / Security · spec table -->
+  <section class="sec" style="height:854px;background:#eef2f6">
+    <div class="a" style="left:60px;top:150px;width:700px;display:flex;flex-direction:column;gap:20px">
+      <p class="mono" style="color:#111" data-r="fade">Security</p>
+      <div class="s72" style="color:#000" data-r="ch"><p>Your data stays</p><p>with you.</p></div>
+    </div>
+    <p class="a r20 pre" style="left:60px;top:650px;color:#000;opacity:.6" data-r="fade">SOC 2 TYPE II   ·   Works with Microsoft, Google, Databricks, Snowflake</p>
+    <div class="a" style="left:1100px;top:150px;width:760px" data-st="110">
+      <div class="row" data-r="row" style="display:flex;padding:24px 0"><p class="r20" style="width:240px;opacity:.6">Deployment</p><div style="display:flex;flex-direction:column;gap:8px"><p class="m32 nw" style="color:#0b0b0b">In your VPC or on premises</p><p class="r20" style="width:520px;opacity:.6">Found runs on infrastructure you control.</p></div></div>
+      <div class="row" data-r="row" style="display:flex;padding:24px 0"><p class="r20" style="width:240px;opacity:.6">Data retention</p><div style="display:flex;flex-direction:column;gap:6px"><p class="m32 nw" style="color:#0b0b0b">Zero retention</p><p class="r20" style="width:520px;opacity:.6">Found processes your data without keeping a copy.</p></div></div>
+      <div class="row" data-r="row" style="display:flex;padding:24px 0"><p class="r20" style="width:240px;opacity:.6">Access</p><div style="display:flex;flex-direction:column;gap:6px"><p class="m32 nw" style="color:#0b0b0b">Existing permissions</p><p class="r20" style="width:428px;opacity:.6">Your access rules determine what each operator can see.</p></div></div>
+      <div class="row" data-r="row" style="display:flex;padding:24px 0"><p class="r20" style="width:240px;opacity:.6">Decision authority</p><div style="display:flex;flex-direction:column;gap:6px"><p class="m32 nw" style="color:#0b0b0b">Operator approval</p><p class="r20" style="width:445px;opacity:.6">An operator reviews and approves every plan before it runs.</p></div></div>
+    </div>
+  </section>
+
+  <!-- 09 / Connect · footer -->
+  <section class="sec" id="v1foot" style="height:1755px;background:#0b0d10">
+    <div class="a s72 nw" style="left:60px;top:150px;color:#f2f3ef" data-r="ch"><p>Bring us one</p><p>hard decision.</p></div>
+    <div class="a" style="left:60px;top:542px;display:flex;flex-direction:column;gap:32px">
+      <p class="r24" style="width:480px;color:#f2f3ef" data-r="ln">Test a different plan against your own data. In under 30 days, we’ll show you what it could have saved. The workshop is free and access is read-only.</p>
+      <a href="#v1" class="act dk" data-r="up" data-d="200"><span class="ic ev17"><span>↗</span></span><span class="lb r14">Book a risk-free workshop</span></a>
+    </div>
+    <div class="a ph" style="left:760px;top:150px;width:593px;height:600px" data-r="clip" data-s="par" data-a="70"><div class="pi"><img src="img/v1-stockpiles.webp" alt="Stockpiles and conveyor" loading="lazy"></div></div>
+    <div class="a ph" style="left:1385px;top:330px;width:475px;height:420px" data-r="clip" data-d="200" data-s="par" data-a="130"><div class="pi"><img src="img/v1-campus-footer.webp" alt="Distribution campus" loading="lazy"></div></div>
+    <div class="a rule" data-r="draw" style="left:60px;top:900px;width:1800px;height:1px;background:#ffffff26"></div>
+    <p class="a s72" style="left:760px;top:1051px;width:1100px;color:#f2f3ef" data-r="ch">Decision intelligence for industrial operations.</p>
+    <div class="a fcol r17" style="left:760px;top:1261px;color:#f2f3ef;white-space:nowrap" data-r="up"><p style="opacity:.5">Product</p><a href="#v1">Refinery</a><a href="#v1">Command Center</a><a href="#v1">Integrations</a><a href="#v1">Security</a></div>
+    <div class="a fcol r17" style="left:1100px;top:1261px;color:#f2f3ef;white-space:nowrap" data-r="up" data-d="100"><p style="opacity:.5">Solutions</p><a href="#v1">Mining</a><a href="#v1">Logistics</a><a href="#v1">Manufacturing</a><a href="#v1">All industries</a></div>
+    <div class="a fcol r17" style="left:1415px;top:1261px;color:#f2f3ef;white-space:nowrap" data-r="up" data-d="200"><p style="opacity:.5">Company</p><a href="#v1">About Found</a><a href="#v1">Careers</a><a href="#v1">Contact</a><a href="#v1">Book a demo</a></div>
+    <canvas class="a rays" id="rays" aria-hidden="true"></canvas>
+    <div class="a glogo" style="left:60px;top:1051px;width:443.79px;height:528.33px;color:#f2f3ef" data-r="logo"><svg viewBox="0 0 34.14 40.64" preserveAspectRatio="none" width="100%" height="100%"><use href="#fl"/></svg></div>
+    <p class="a r17 pre" style="left:1415px;top:1537px;color:#f2f3ef;opacity:.5">© 2026 Found AI    Privacy    Terms</p>
+  </section>
+</main>
+
+<!-- ======================= V2 · FOB motion ======================= -->
+<main class="page v2" id="v2" hidden>
+
+  <div class="hdr" id="h2">
+    <a class="logo a" href="#v2" aria-label="Found home"><svg viewBox="0 0 34.14 40.64" preserveAspectRatio="none"><use href="#fl"/></svg></a>
+    <button class="burg a" id="burg" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 20 20" fill="none"><path d="M2.5 10H17.5M2.5 4.17H17.5M2.5 15.83H17.5" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+    <div class="acts a">
+      <a href="#v2"><span class="ul">Workshop</span></a>
+      <a href="#v2" class="dm">Book a demo <svg width="7.73" height="7.71" viewBox="0 0 8 8" fill="none"><path d="M7.728 6.32H6.512V2.144L0.944 7.712L0 6.768L5.568 1.2L1.376 1.216V0H7.712L7.728 6.32Z" fill="#000"/></svg></a>
+    </div>
+  </div>
+
+  <!-- 01 / Hero -->
+  <section class="sec hero" data-r="hero" style="height:1080px">
+    <div class="bg a" data-s="lift"><div class="pi" id="bg2"></div></div>
+    <div class="a l18"></div>
+    <div class="a l19"><i></i></div>
+    <div class="a" style="left:0;top:852px;width:1920px;height:228px;background:linear-gradient(#0b0d1000,#0b0d103d)"></div>
+    <div class="a lgs" id="lg2" data-r="lgs" data-d="1200" style="right:0;bottom:60px;padding-right:60px"></div>
+    <p class="a r24" style="left:1379px;top:417px;width:480px;color:#fff" data-r="ln" data-d="700">Found connects equipment, orders, and teams to show where production slows down and what to fix first.</p>
+    <div class="a thumbs" data-r="thumbs" data-st="90" data-d="1000">
+      <button aria-label="Slide 1: Material handling"><svg viewBox="0 0 80 60" aria-hidden="true"><image href="img/v2-thumb-1.webp" width="80" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#tc)"/><path class="bd" d="M0 4Q0 0 4 0L68.34 0Q70 0 71.17 1.17L78.83 8.83Q80 10 80 11.66L80 56Q80 60 76 60L4 60Q0 60 0 56Z" fill="none" stroke="#fff" stroke-width="2" clip-path="url(#tc)"/></svg></button>
+      <button aria-label="Slide 2: Mineral processing"><svg viewBox="0 0 80 60" aria-hidden="true"><image href="img/v2-thumb-2.webp" width="80" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#tc)"/><path class="bd" d="M0 4Q0 0 4 0L68.34 0Q70 0 71.17 1.17L78.83 8.83Q80 10 80 11.66L80 56Q80 60 76 60L4 60Q0 60 0 56Z" fill="none" stroke="#fff" stroke-width="2" clip-path="url(#tc)"/></svg></button>
+      <button aria-label="Slide 3: Wind energy"><svg viewBox="0 0 80 60" aria-hidden="true"><image href="img/v2-thumb-3.webp" width="80" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#tc)"/><path class="bd" d="M0 4Q0 0 4 0L68.34 0Q70 0 71.17 1.17L78.83 8.83Q80 10 80 11.66L80 56Q80 60 76 60L4 60Q0 60 0 56Z" fill="none" stroke="#fff" stroke-width="2" clip-path="url(#tc)"/></svg></button>
+    </div>
+    <div class="a" style="left:60px;bottom:60px;width:714px;display:flex;flex-direction:column;gap:24px;color:#fff">
+      <p class="m16u" id="lb2" data-r="scr" data-d="500">02 Mineral processing</p>
+      <p class="s72" data-r="ln" data-d="300">Found is the future of American Industry</p>
+    </div>
+  </section>
+
+  <!-- Meta bar -->
+  <section class="sec meta">
+    <p class="a r16 nw" style="left:60px;color:#0b0b0b" data-r="scr">Found AI</p>
+    <p class="a r16 nw" style="left:620px;color:#0b0b0b" data-r="scr" data-d="120">Decision intelligence for industrial operations</p>
+    <p class="a r16" style="right:60px;width:200px;text-align:right;color:#0b0b0b" data-r="odo" data-d="200">2026</p>
+    <div class="a rule" data-r="draw" style="left:0;top:63px;width:1920px;height:1px;background:#e6e6e6"></div>
+  </section>
+
+  <!-- 02 / Statement -->
+  <section class="sec" style="height:520px;background:#fff">
+    <p class="a m60" style="left:620px;top:160px;width:1240px;color:#0b0b0b" data-s="words">When a shipment runs late or a line goes down, Found’s AI helps your team see what’s at risk and decide what to do next.</p>
+  </section>
+
+  <!-- 03 / Why Found -->
+  <section class="sec" style="height:640px;background:#fff">
+    <div class="a ph" style="left:990px;top:97px;width:300px;height:170px" data-r="wipe"><img src="img/v2-why-campus.webp" alt="Distribution campus" loading="lazy"></div>
+    <div class="a ph" style="left:1440px;top:97px;width:300px;height:170px" data-r="wipe" data-d="150"><img src="img/v2-why-freighter.webp" alt="Lake freighter" loading="lazy"></div>
+    <div class="a rule" data-r="draw" style="left:0;top:290px;width:1920px;height:1px;background:#e6e6e6"></div>
+    <p class="a r16 nw" style="left:60px;top:315px;color:#0b0b0b" data-r="scr">Why Found</p>
+    <div class="a" style="left:990px;top:291px;width:420px;padding:24px 0;display:flex;flex-direction:column;gap:24px">
+      <p class="m24" style="color:#0b0b0b" data-r="ln">Decision intelligence for industrial operations.</p>
+      <p class="r18" style="width:400px;color:#777" data-r="ln" data-d="120">Found connects equipment, orders, and teams to show where production slows down and what to fix first.</p>
+    </div>
+    <div class="a" style="left:1440px;top:291px;width:420px;padding:24px 0;display:flex;flex-direction:column;gap:24px">
+      <p class="m24" style="color:#0b0b0b" data-r="ln" data-d="150">Refinery is the obvious next step.</p>
+      <div class="r18" style="width:400px;color:#777" data-r="up" data-d="250"><p>Refinery combines the data in your systems with the rules your operators know by heart.</p><p>&#8203;</p><p>It builds an Operational Map of the people, equipment and orders behind each decision.</p></div>
+    </div>
+  </section>
+
+  <!-- 04 / Industries -->
+  <section class="sec" style="height:1194px;background:#fff">
+    <div class="a rule" data-r="draw" style="left:0;top:0;width:1920px;height:1px;background:#e6e6e6"></div>
+    <p class="a r16 nw" style="left:60px;top:30px;color:#0b0b0b" data-r="scr">The decisions behind every shift</p>
+    <div class="a" style="left:990px;top:30px;width:870px;display:flex;flex-direction:column;gap:40px">
+      <p class="m60" style="width:888px;color:#0b0b0b" data-r="ln">Mining, shipping, steel and more</p>
+      <p class="r18" style="width:668px;color:#777" data-r="ln" data-d="150">When an order changes or equipment goes down, the people on shift can see what’s at risk and pick the next move.</p>
+    </div>
+    <div class="a ind" data-st="110">
+      <article data-r="up"><div style="display:flex;flex-direction:column;gap:4px;color:#0b0b0b"><p class="r16">MINING</p><p class="s40">Haul truck dispatch</p></div><div class="ph" style="height:450px"><img src="img/v2-ind-quarry.webp" alt="Quarry benches" loading="lazy"></div><p class="r18" style="width:420px;height:80px;color:#777">When a shovel goes down, dispatchers can reassign haul trucks and keep the mill supplied with the right mix of ore.</p><a href="#v2" class="r16" style="color:#0b0b0b"><span class="ul">Learn more ↗</span></a></article>
+      <article data-r="up"><div style="display:flex;flex-direction:column;gap:4px;color:#0b0b0b"><p class="r16">SHIPPING</p><p class="s40">Voyage planning</p></div><div class="ph" style="height:450px"><img src="img/v2-ind-grain.webp" alt="Grain ship hatches" loading="lazy"></div><p class="r18" style="width:420px;height:80px;color:#777">Planners see which voyages are at risk and which port calls can move.</p><a href="#v2" class="r16" style="color:#0b0b0b"><span class="ul">Learn more ↗</span></a></article>
+      <article data-r="up"><div style="display:flex;flex-direction:column;gap:4px;color:#0b0b0b"><p class="r16">STEEL</p><p class="s40">Production scheduling</p></div><div class="ph" style="height:450px"><img src="img/v2-ind-coils.webp" alt="Steel coils" loading="lazy"></div><p class="r18" style="width:420px;height:80px;color:#777">Planners see which runs to move and what will still ship on time.</p><a href="#v2" class="r16" style="color:#0b0b0b"><span class="ul">Learn more ↗</span></a></article>
+      <article data-r="up"><div style="display:flex;flex-direction:column;gap:4px;color:#0b0b0b"><p class="r16">LOGISTICS</p><p class="s40">Dock scheduling</p></div><div class="ph" style="height:450px"><img src="img/v2-ind-tape.webp" alt="Prismatic reflective tape" loading="lazy"></div><p class="r18" style="width:420px;height:80px;color:#777">Dispatchers switch doors before a load misses its cutoff.</p><a href="#v2" class="r16" style="color:#0b0b0b"><span class="ul">Learn more ↗</span></a></article>
+    </div>
+  </section>
+
+  <!-- 05 / Meet Refinery -->
+  <section class="sec" style="height:1200px;background:#fff">
+    <div class="a rule" data-r="draw" style="left:0;top:0;width:1920px;height:1px;background:#e6e6e6"></div>
+    <p class="a r16 nw" style="left:60px;top:31px;color:#0b0b0b" data-r="scr">Meet Refinery</p>
+    <p class="a m60 nw" style="left:990px;top:31px;color:#0b0b0b" data-s="words" data-g="q">“Take a steel shipment in Joliet. </p>
+    <p class="a m60" style="left:620px;top:90px;width:1240px;color:#0b0b0b" data-s="words" data-g="q">A delay at Door 03 puts the load 20 minutes past cutoff. Refinery checks the schedule and finds an opening at Door 06.”</p>
+    <div class="a ph" style="left:936px;top:450px;width:450px;height:600px" data-r="wipe"><img src="img/v2-loadingbays.webp" alt="Loading bays at dusk" loading="lazy"></div>
+    <div class="a ph" style="left:1410px;top:451px;width:450px;height:600px" data-r="wipe" data-d="150"><img src="img/v2-rail.webp" alt="Rail terminal from above" loading="lazy"></div>
+    <div class="a" style="left:60px;top:450px;width:560px;display:flex;flex-direction:column;gap:1px;color:#000" data-st="120">
+      <div data-r="up" style="display:flex;padding:30px 0"><p class="r24" style="width:240px">Load</p><p class="r30 nw" data-r="scr">4821 · Joliet, IL</p></div>
+      <div class="row" data-r="row" style="display:flex;padding:30px 0"><p class="r24" style="width:240px">Pickup</p><p class="r30 nw">Door 03 → Door 06</p></div>
+      <div class="row" data-r="row" style="display:flex;padding:30px 0"><p class="r24" style="width:240px">Arrival</p><p class="r30 nw">40 min earlier</p></div>
+    </div>
+    <a href="#v2" class="a ev14 nw" style="left:60px;top:998px;height:52px;padding:16px 32px;border:1px solid #e6e6e6;border-radius:4px;display:flex;align-items:center;color:#0e1116" data-r="up"><span class="ul">Explore Refinery</span></a>
+  </section>
+
+  <!-- 06 / Signals · stats -->
+  <section class="sec" style="height:2230px;background:#fff">
+    <div class="a rule" data-r="draw" style="left:0;top:0;width:1920px;height:1px;background:#e6e6e6"></div>
+    <div class="a stk"><div class="ph" data-r="wipe"><img src="img/v2-rollingmill-sticky.webp" alt="Rolling mill with a glowing steel bar" loading="lazy"></div></div>
+    <div class="a" style="left:960px;top:0;width:1px;height:2230px;background:#e6e6e6"></div>
+    <p class="a m60" style="left:985px;top:30px;width:935px;color:#0b0b0b" data-r="ln">From a week of replanning to <br>a few minutes.</p>
+    <div class="a" style="left:960px;top:430px;width:960px">
+      <div class="stat row" data-r="row"><p class="s160" style="color:#0b0b0b" data-r="odo">$150M+</p><div style="display:flex;flex-direction:column;gap:10px"><p class="r30" style="width:620px;color:#000">Expected savings for this steel producer once planners can see which runs to move and what will still ship on time.</p><div class="r18" style="display:flex;justify-content:space-between;color:#777"><p>(Customer story · Steel manufacturing)</p><a href="#v2" class="nw"><span class="ul">Read the story ↗</span></a></div></div></div>
+      <div class="stat row" data-r="row"><p class="s160" style="color:#0b0b0b" data-r="odo">40 min</p><div style="display:flex;flex-direction:column;gap:10px"><p class="r30" style="width:620px;color:#000">Earlier arrival when Refinery moves a Joliet pickup from Door 03 to Door 06.</p><div class="r18" style="display:flex;justify-content:space-between;color:#777"><p>(Refinery · Load 4821, Joliet, IL)</p><a href="#v2" class="nw"><span class="ul">Meet Refinery ↗</span></a></div></div></div>
+      <div class="stat row" data-r="row"><p class="s160" style="color:#0b0b0b" data-r="odo">30 days</p><div style="display:flex;flex-direction:column;gap:10px"><p class="r30" style="width:620px;color:#000">Or less to test a different plan against your own data and see what it could have saved.</p><div class="r18" style="display:flex;justify-content:space-between;color:#777"><p>(Risk-free workshop)</p><a href="#v2" class="nw"><span class="ul">Book a workshop ↗</span></a></div></div></div>
+    </div>
+  </section>
+
+  <!-- 07 / Approach · steps -->
+  <section class="sec" style="height:1337px;background:#fff">
+    <div class="a rule" data-r="draw" style="left:0;top:0;width:1920px;height:1px;background:#e6e6e6"></div>
+    <div class="a r30" style="left:60px;top:31px;width:400px;display:flex;flex-direction:column;gap:30px;color:#000" data-s="pin">
+      <p data-r="ln">How we work with you</p>
+      <p style="opacity:.6;width:560px" data-r="ln" data-d="150">Risk-free, step by step. We start with one real decision your team makes every week, and build from there.</p>
+    </div>
+    <div class="a st4" style="top:30px" data-st="140">
+      <article data-r="up"><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:4px;color:#0b0b0b;white-space:nowrap"><p class="s40">Capture</p><p class="r16" style="opacity:.5">01</p></div><div class="ph" style="height:450px"><img src="img/step-capture.webp" alt="Rail terminal from above" loading="lazy"></div></div><p class="r18" style="width:420px;color:#777">We trace a pickup with your dispatcher, from the first appointment to the moment the truck leaves the yard.</p></article>
+      <article data-r="up"><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:4px;color:#0b0b0b;white-space:nowrap"><p class="s40">Diagnose</p><p class="r16" style="opacity:.5">01</p></div><div class="ph" style="height:450px"><img src="img/step-diagnose.webp" alt="Inspection floor" loading="lazy"></div></div><p class="r18" style="width:420px;color:#777">We find where time is lost. In Joliet, the queue at Door 03 would put the truck 20 minutes past cutoff.</p></article>
+    </div>
+    <div class="a st4" style="top:698px" data-st="140">
+      <article data-r="up"><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:4px;color:#0b0b0b;white-space:nowrap"><p class="s40">Deploy</p><p class="r16" style="opacity:.5">01</p></div><div class="ph" style="height:450px"><img src="img/step-deploy.webp" alt="Quality engineer" loading="lazy"></div></div><p class="r18" style="width:420px;color:#777">Refinery checks the dock schedule and suggests Door 06. The dispatcher reviews the change and approves it.</p></article>
+      <article data-r="up"><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:4px;color:#0b0b0b;white-space:nowrap"><p class="s40">Compound</p><p class="r16" style="opacity:.5">01</p></div><div class="ph" style="height:450px"><img src="img/step-compound.webp" alt="Coil storage" loading="lazy"></div></div><p class="r18" style="width:420px;color:#777">The next shift can see which door was available, why the team switched and how much time it saved.</p></article>
+    </div>
+  </section>
+
+  <!-- 08 / Security (Figma 10:3211, lime) -->
+  <section class="sec" style="height:792px;background:#baee23">
+    <div class="a" style="left:60px;top:150px;display:flex;flex-direction:column;gap:30px;color:#0b0d10">
+      <p class="r16" data-r="scr">Security</p>
+      <p class="m60" style="width:376px" data-r="ln">Your data stays with you.</p>
+    </div>
+    <p class="a r16 pre" style="left:60px;top:588px;color:#0b0d10" data-r="fade">SOC 2 TYPE II   ·   Works with Microsoft, Google, Databricks, Snowflake</p>
+    <div class="a sc4 row" data-r="row" style="left:990px;top:150px;--rc:#00000026"><p class="r16" style="color:#00000080">Deployment</p><p class="s40" style="color:#0b0d10">In your VPC or on premises</p><p class="r18" style="color:#0b0d10">Found runs on infrastructure you control.</p></div>
+    <div class="a sc4 row" data-r="row" data-d="240" style="left:990px;top:436px;--rc:#00000026"><p class="r16" style="color:#00000080">Deployment</p><p class="s40" style="color:#0b0d10">Existing permissions</p><p class="r18" style="color:#0b0d10">Your access rules determine what each operator can see.</p></div>
+    <div class="a sc4 row" data-r="row" data-d="120" style="left:1440px;top:150px;--rc:#00000026"><p class="r16" style="color:#00000080">Deployment</p><p class="s40" style="color:#0b0d10">In your VPC or on premises</p><p class="r18" style="color:#0b0d10">Found processes your data without keeping a copy.</p></div>
+    <div class="a sc4 row" data-r="row" data-d="360" style="left:1440px;top:436px;--rc:#00000026"><p class="r16" style="color:#00000080">Deployment</p><p class="s40" style="color:#0b0d10">Operator approval</p><p class="r18" style="color:#0b0d10">An operator reviews and approves every plan before it runs.</p></div>
+  </section>
+
+  <!-- lime → black blinds, scrubbed by scroll (from the attached reference) -->
+  <div class="blinds" data-s="blinds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <!-- 09 / Footer (Figma 10:3252) -->
+  <section class="sec foot" style="height:1080px;background:#0b0d10" data-s="foot">
+    <canvas class="a fpc" id="fpc" style="left:0;top:0;width:1920px;height:1080px" aria-hidden="true"></canvas>
+    <div class="a rule" data-r="draw" style="left:0;top:0;width:1920px;height:1px;background:#ffffff26"></div>
+    <div class="a flogo" style="left:60px;top:61px;width:280px;height:333.33px;color:#fff"><svg viewBox="0 0 34.14 40.64" preserveAspectRatio="none" width="100%" height="100%"><use class="fp" href="#fl1"/><use class="fp" href="#fl2"/></svg></div>
+    <div class="a r18" style="left:990px;top:56px;width:870px;display:flex;justify-content:space-between;color:#fff" data-st="100">
+      <div class="fcol" style="width:200px" data-r="up"><p style="opacity:.5">Product</p><a href="#v2"><span class="ul">Refinery</span></a><a href="#v2"><span class="ul">Command Center</span></a><a href="#v2"><span class="ul">Integrations</span></a><a href="#v2"><span class="ul">Security</span></a></div>
+      <div class="fcol" style="width:200px" data-r="up"><p style="opacity:.5">Solutions</p><a href="#v2"><span class="ul">Mining</span></a><a href="#v2"><span class="ul">Logistics</span></a><a href="#v2"><span class="ul">Manufacturing</span></a><a href="#v2"><span class="ul">All industries</span></a></div>
+      <div class="fcol" style="width:200px" data-r="up"><p style="opacity:.5">Company</p><a href="#v2"><span class="ul">About Found</span></a><a href="#v2"><span class="ul">Careers</span></a><a href="#v2"><span class="ul">Contact</span></a><a href="#v2"><span class="ul">Book a demo</span></a></div>
+    </div>
+    <p class="a r18" style="left:57px;top:752px;width:429px;color:#fff;opacity:.5" data-r="fade">Decision intelligence for industrial operations.</p>
+    <p class="a s72" style="left:60px;top:789px;width:871px;color:#fff" data-r="ln"><span style="display:block">Bring us one</span><span style="display:block">hard decision.</span></p>
+    <p class="a ev21" style="left:990px;top:862px;width:870px;color:#ffffff8c" data-r="ln" data-d="150">Test a different plan against your own data. In under 30 days, we’ll show you what it could have saved. The workshop is free and access is read-only.</p>
+    <div class="a rule" data-r="draw" style="left:0;top:1004px;width:1920px;height:1px;background:#ffffff26"></div>
+    <p class="a r16 nw" style="left:60px;top:1026px;color:#777">© 2026 Found AI</p>
+    <a href="#v2" class="a r16 nw" style="left:1325px;top:1026px;color:#777"><span class="ul">Privacy</span></a>
+    <a href="#v2" class="a r16 nw" style="left:1435px;top:1026px;color:#777"><span class="ul">Terms</span></a>
+    <button class="a r16 nw" id="top2" style="left:1764px;top:1026px;color:#777"><span class="ul">Back to top ↑</span></button>
+  </section>
+
+  <!-- floating CTA (design: “Sticky CTA” in 02 / Statement and 07 / Approach) -->
+  <a href="#v2" class="a fcta" id="fcta"><span class="th"><img src="img/v2-why-campus.webp" alt=""></span><span class="ev14 nw" style="color:#0e1116">Book a risk-free workshop →</span></a>
+</main>
+
+<button class="fxfab" id="fxfab" aria-expanded="false" aria-controls="fxp" aria-label="Effect settings" title="Effect settings · drag to move"><svg viewBox="0 0 34.14 40.64" aria-hidden="true"><use href="#fl"/></svg></button>
+<aside class="fxp" id="fxp" hidden aria-label="Effect settings" data-lenis-prevent></aside>
+
+<nav class="mnu" id="mnu" aria-label="Menu" aria-hidden="true">
+  <button class="x" id="mx">Close</button>
+  <a href="#v2"><span>Solutions</span></a><a href="#v2"><span>Refinery</span></a><a href="#v2"><span>Evals</span></a><a href="#v2"><span>People &amp; Processes</span></a><a href="#v2"><span>Company</span></a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+{
+const D = document, H = D.documentElement;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (RM) H.classList.add('rm');
+const $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)];
+
+/* ---------- scale the 1920 design to the window ---------- */
+let Z = 1;
+function fit() {
+  Z = H.clientWidth / 1920;
+  H.style.setProperty('--z', Z);
+  H.style.setProperty('--bz', (48 / Z) + 'px');
+  H.style.setProperty('--vhd', ((innerHeight - 48) / Z) + 'px');
+}
+fit();
+addEventListener('resize', () => { fit(); measure(); tick(true); });
+
+/* ---------- logos (rendered from Figma, 71% opacity baked in) ---------- */
+const LOGOS = [['anthropic',94.57,10.71],['openai',77.32,19.03],['google',63.26,20.76],['microsoft',83.07,17.85],['amazon',66.46,22.26],['databricks',92.02,14.56],['snowflake',86.27,19.54],['esri',56.23,20.08]];
+const lg = ([n, w, h]) => `<div class="lg" style="width:${w}px"${n === 'amazon' ? ' data-pt' : ''}><img src="img/logo-${n}.webp" alt="${n[0].toUpperCase() + n.slice(1)}" style="width:${w}px;height:${h}px"></div>`;
+$('#lg1').innerHTML = LOGOS.map(l => '<i class="cl"></i>' + lg(l).replace('<div class="lg"', '<div class="lg" data-r="up"')).join('');
+$('#lg2').innerHTML = LOGOS.map(lg).join('');
+
+/* ---------- text splitting ---------- */
+function splitChars(el) {
+  const blocks = el.children.length ? [...el.children] : [el];
+  let i = 0;
+  for (const b of blocks) {
+    const words = b.textContent.split(' ');
+    b.innerHTML = words.map(w => `<span class="w">${[...w].map(ch => `<span class="c" style="transition-delay:calc(var(--d,0ms) + ${(i++) * 18}ms)">${ch.replace('&', '&amp;').replace('<', '&lt;')}</span>`).join('')}</span>`).join(' ');
+  }
+}
+function splitLines(el) {
+  const hasBlocks = el.children.length && [...el.children].every(c => getComputedStyle(c).display === 'block' && !c.matches('br'));
+  const blocks = hasBlocks ? [...el.children] : [el];
+  let li = 0;
+  for (const b of blocks) {
+    const html = b.innerHTML.split(/<br\s*\/?>/i);
+    const words = [];
+    html.forEach((part, k) => {
+      const t = part.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
+      t.split(/\s+/).filter(Boolean).forEach(w => words.push({ w, br: false }));
+      if (k < html.length - 1 && words.length) words[words.length - 1].br = true;
+    });
+    b.innerHTML = words.map(o => `<span class="tw">${o.w.replace(/&/g, '&amp;')}</span>${o.br ? '<br>' : ' '}`).join('');
+    const lines = []; let top = null;
+    for (const s of $$('.tw', b)) {
+      if (top === null || Math.abs(s.offsetTop - top) > 4) { lines.push([]); top = s.offsetTop; }
+      lines[lines.length - 1].push(s.textContent);
+    }
+    b.innerHTML = lines.map(l => `<span class="ln"><span class="li" style="transition-delay:calc(var(--d,0ms) + ${(li++) * 90}ms)">${l.join(' ').replace(/&/g, '&amp;')}</span></span>`).join('');
+  }
+}
+function splitWords(el) {
+  el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="wd">${w}</span>`).join(' ') + (el.textContent.endsWith(' ') ? ' ' : '');
+}
+function splitOdo(el) {
+  el.innerHTML = '<span class="od">' + [...el.textContent].map(ch => /\d/.test(ch)
+    ? `<span class="col"><span class="st" data-n="${ch}">${'0123456789'.split('').map(d => `<span>${d}</span>`).join('')}</span></span>`
+    : `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join('') + '</span>';
+}
+function rollify(a) {
+  const t = a.textContent;
+  a.innerHTML = '<span class="roll">' + [...t].map((ch, i) => `<span class="rc"><span style="transition-delay:${i * 14}ms"><span>${ch}</span><span>${ch}</span></span></span>`).join('') + '</span>';
+  a.setAttribute('aria-label', t);
+}
+
+/* ---------- effects run when an element reveals ---------- */
+const SCR = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#';
+function scramble(el, digits) {
+  const final = el.dataset.txt ?? (el.dataset.txt = el.textContent);
+  const set = digits ? '0123456789' : SCR;
+  const dur = 700 + final.length * 18, t0 = performance.now();
+  if (RM) { el.textContent = final; return; }
+  (function f(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    el.textContent = [...final].map((c, i) => c === ' ' || c === ':' || c === '·' || i / final.length < p ? c : set[(Math.random() * set.length) | 0]).join('');
+    if (p < 1) requestAnimationFrame(f); else el.textContent = final;
+  })(t0);
+}
+function countUp(el) {
+  const to = +el.dataset.to, pre = el.dataset.pre || '', suf = el.dataset.suf || '';
+  const t0 = performance.now(), dur = 1800;
+  if (RM) { el.textContent = pre + to + suf; return; }
+  (function f(now) {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(2, -10 * p);
+    el.textContent = pre + Math.round(to * e) + suf;
+    if (p < 1) requestAnimationFrame(f);
+  })(t0);
+}
+function onIn(el) {
+  const r = el.dataset.r;
+  if (r === 'scr') setTimeout(() => scramble(el), +(el.dataset.d || 0));
+  if (r === 'sim') setTimeout(() => $$('[data-scr]', el).forEach(s => scramble(s, true)), 600);
+  if (r === 'count') countUp(el);
+  if (r === 'odo') $$('.st', el).forEach((s, i) => { s.style.transitionDelay = (+(el.dataset.d || 0) + i * 80) + 'ms'; s.style.transform = `translateY(-${s.dataset.n * 10}%)`; });
+  if (r === 'logo') logoIn(el);
+}
+function outReset(el) {
+  const r = el.dataset.r;
+  if (r === 'odo') $$('.st', el).forEach(s => { s.style.transitionDelay = '0ms'; s.style.transform = 'translateY(0)'; });
+  if (r === 'count') el.textContent = (el.dataset.pre || '') + '0' + (el.dataset.suf || '');
+  if (r === 'logo') el.getAnimations().forEach(a => a.cancel());
+}
+function logoIn(el) {
+  if (RM) return;
+  el.animate([{ clipPath: 'inset(100% 0 0 0)', transform: 'translateY(80px)' }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }], { duration: 1600, easing: 'cubic-bezier(.77,0,.18,1)', fill: 'both' });
+}
+
+/* ---------- reveal observer ---------- */
+const io = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) {
+    const el = e.target;
+    io.unobserve(el);
+    el.classList.add('in');
+    onIn(el);
+  }
+}, { rootMargin: '0px 0px -10% 0px', threshold: 0 });
+
+function prep(page) {
+  // stagger groups
+  for (const g of $$('[data-st]', page)) {
+    const step = +g.dataset.st, base = +(g.dataset.d || 0);
+    $$(':scope [data-r], :scope > .lg', g).forEach((c, i) => { if (!c.dataset.d) c.dataset.d = base + i * step; });
+  }
+  for (const el of $$('[data-r]', page)) {
+    const d = +(el.dataset.d || 0);
+    el.style.setProperty('--d', d + 'ms');
+    if (['up', 'fade', 'clip', 'wipe', 'row', 'draw', 'sim', 'thumbs', 'lgs', 'scr'].includes(el.dataset.r)) el.style.transitionDelay = d + 'ms';
+    if (el.dataset.r === 'thumbs') $$('button', el).forEach((b, i) => b.style.transitionDelay = (d + i * 90) + 'ms');
+    if (el.dataset.r === 'lgs') $$('.lg', el).forEach((b, i) => b.style.transitionDelay = (d + i * 80) + 'ms');
+  }
+}
+function arm(page) {
+  for (const el of $$('[data-r]', page)) { el.classList.remove('in'); outReset(el); io.observe(el); }
+  page.classList.remove('go');
+  requestAnimationFrame(() => requestAnimationFrame(() => page.classList.add('go')));
+}
+
+/* ---------- smooth scroll ---------- */
+let lenis = null;
+if (!RM && window.Lenis) {
+  lenis = new Lenis({ lerp: .1, wheelMultiplier: .9, smoothWheel: true });
+  (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
+}
+const toTop = (immediate) => lenis ? lenis.scrollTo(0, { immediate, duration: 1.6 }) : scrollTo({ top: 0, behavior: immediate ? 'instant' : 'smooth' });
+
+/* ---------- scroll-linked effects ---------- */
+let cur = 'v1', lastY = scrollY, scrubs = [];
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function collect() {
+  scrubs = $$('[data-s]', $('#' + cur)).map(el => {
+    const o = { el, t: el.dataset.s, a: +(el.dataset.a || 0), pi: $('.pi', el) };
+    if (o.t === 'words') { splitWords(el); o.w = $$('.wd', el); }
+    if (o.t === 'blinds') o.bars = $$('i', el);
+    if (o.t === 'foot') { o.lg = $('.flogo', el); o.fp = $$('.fp', el); }
+    return o;
+  });
+  // group quote lines so words light up in reading order
+  const q = scrubs.filter(s => s.el.dataset.g === 'q');
+  if (q.length > 1) { q[0].w = q.flatMap(s => s.w); q[0].ref = q[1].el; q.slice(1).forEach(s => s.skip = true); }
+}
+let pgTop = 0;
+function measure() {
+  const y = scrollY;
+  for (const s of scrubs) {
+    const r = s.el.getBoundingClientRect();
+    s.top = r.top + y; s.h = r.height;
+    if (s.t === 'pin') { // measure the section, not the moving block
+      const sr = s.el.parentElement.getBoundingClientRect();
+      s.top = sr.top + y; s.h = sr.height; s.bh = r.height; s.y0 = parseFloat(s.el.style.top) || 0; continue;
+    }
+    if (s.ref) { const rr = s.ref.getBoundingClientRect(); s.mid = (r.top + rr.bottom) / 2 + y; }
+    else s.mid = r.top + r.height / 2 + y;
+  }
+  const pg = $('#' + cur);
+  if (pg) pgTop = pg.getBoundingClientRect().top + y;
+}
+const hdr = { v1: null, v2: null };
+let fcta = null;
+function tick(force) {
+  const vh = innerHeight, y = scrollY;
+  for (const s of scrubs) {
+    if (s.skip) continue;
+    const top = s.top - y, bot = top + s.h;
+    if (!force && (bot < -200 || top > vh + 200)) continue;
+    const p = cl((vh - top) / (vh + s.h));
+    if (s.t === 'pin') {
+      // design px: how far the section has scrolled past the top bar, held inside the section
+      const pass = (48 - top) / Z, room = s.h / Z - s.y0 - s.bh / Z - 60;
+      const ty = cl(pass, 0, Math.max(0, room));
+      if (s._ty !== ty) { s._ty = ty; s.el.style.transform = `translate3d(0,${ty.toFixed(1)}px,0)`; }
+      continue;
+    }
+    if (s.t === 'par' && s.pi) s.pi.style.transform = `translate3d(0,${((.5 - p) * s.a).toFixed(1)}px,0) scale(1.12)`;
+    else if (s.t === 'lift' && s.pi) { const q = cl(-top / s.h); s.pi.style.transform = `translate3d(0,${(q * 260).toFixed(1)}px,0) scale(${(1 + q * .08).toFixed(4)})`; }
+    else if (s.t === 'drift') s.el.style.transform = `translate3d(${(-p * s.a).toFixed(1)}px,0,0)`;
+    else if (s.t === 'expand') {
+      const e = 1 - cl((vh - top) / (vh * .85));
+      s.el.style.transform = `scale(${(1 - e * .1).toFixed(4)})`;
+      if (s.pi) s.pi.style.transform = `scale(${(1 + e * .15).toFixed(4)})`;
+    }
+    else if (s.t === 'blinds') {
+      // lime bands thin out into black: thick at the top, thin at the bottom
+      const n = s.bars.length, q = cl((vh - top) / (vh + s.h * .35));
+      const key = Math.round(q * 400);
+      if (key !== s.k) {
+        s.k = key;
+        s.bars.forEach((b, i) => { const f = cl(1 + (1 - i / (n - 1)) * .9 - q * 1.9); b.style.transform = `scaleY(${f.toFixed(3)})`; });
+      }
+    }
+    else if (s.t === 'foot' && s.lg) {
+      // voltlites-style: the big mark docks at the bottom-left of the screen,
+      // its two blocks rise into place, then it rides up with the footer
+      const VH = vh / Z, F = top / Z, u = VH - F;
+      const dock = Math.min(0, (VH - 60) - (F + 61 + 333.33));
+      if (dock !== s.dk) { s.dk = dock; s.lg.style.transform = `translate3d(0,${dock.toFixed(1)}px,0)`; }
+      s.fp.forEach((pt, i) => {
+        const e = RM ? 1 : ease(cl((u - i * 80) / 380));
+        const ty = ((1 - e) * 44).toFixed(2);
+        if (pt._y !== ty) { pt._y = ty; pt.style.transform = `translate(0px,${ty}px)`; }
+      });
+    }
+    else if (s.t === 'words') {
+      const start = vh * .85, end = vh * .3;
+      const k = cl((start - (s.mid - y)) / (start - end));
+      const n = Math.round(k * s.w.length);
+      if (n !== s.n) { s.n = n; s.w.forEach((w, i) => w.classList.toggle('on', i < n)); }
+    }
+  }
+  // header: hide on scroll down, show with a background on scroll up
+  const hd = hdr[cur] || (hdr[cur] = $('#' + (cur === 'v1' ? 'h1' : 'h2')));
+  const dy = y - lastY;
+  if (y < 80) hd.classList.remove('up', 'solid');
+  else if (dy > 2) hd.classList.add('up');
+  else if (dy < -2) { hd.classList.remove('up'); hd.classList.add('solid'); }
+  lastY = y;
+  // V2 floating CTA: rides the bottom-left corner between its two design spots
+  if (cur === 'v2') {
+    const vb = (vh - (pgTop - y)) / Z, start = 1584, end = 8176;
+    const t = cl(vb - 56 - 40, start, end);
+    fcta = fcta || $('#fcta');
+    if (fcta._t !== t) { fcta._t = t; fcta.style.top = t + 'px'; fcta.classList.toggle('fly', t > start && t < end); }
+  }
+}
+let queued = false;
+const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; tick(); }); } };
+if (lenis) lenis.on('scroll', onScroll); else addEventListener('scroll', onScroll, { passive: true });
+
+/* ---------- V1 slider ---------- */
+let idx = 0;
+const strip = $('#strip'), N = 4, MAX = 4 * 640 - 40 - 1860;
+function go(i) {
+  idx = cl(i, 0, N - 1);
+  strip.style.transform = `translateX(${-Math.min(idx * 640, MAX)}px)`;
+  $('#cnt').textContent = `${idx + 1} / ${N}`;
+  $('#pg').style.width = ((idx + 1) / N * 100) + '%';
+  $('#pv').disabled = idx === 0; $('#nx').disabled = idx === N - 1;
+}
+$('#pv').onclick = () => go(idx - 1);
+$('#nx').onclick = () => go(idx + 1);
+let dx0 = null;
+strip.addEventListener('pointerdown', e => { dx0 = e.clientX; strip.classList.add('drag'); });
+addEventListener('pointerup', e => {
+  if (dx0 === null) return;
+  const d = (e.clientX - dx0) / Z; dx0 = null; strip.classList.remove('drag');
+  if (Math.abs(d) > 60) go(idx + (d < 0 ? 1 : -1)); else go(idx);
+});
+strip.addEventListener('pointermove', e => { if (dx0 !== null) strip.style.transform = `translateX(${-Math.min(idx * 640, MAX) + (e.clientX - dx0) / Z}px)`; });
+strip.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(idx + 1); if (e.key === 'ArrowLeft') go(idx - 1); });
+go(0);
+
+/* ---------- V2 menu + back to top ---------- */
+const mnu = $('#mnu'), burg = $('#burg');
+function menu(open) {
+  mnu.classList.toggle('open', open); mnu.setAttribute('aria-hidden', !open); burg.setAttribute('aria-expanded', open);
+  $$('a span', mnu).forEach((s, i) => s.style.transitionDelay = open ? (200 + i * 70) + 'ms' : '0ms');
+  if (lenis) open ? lenis.stop() : lenis.start();
+  if (open) $('#mx').focus();
+}
+burg.onclick = () => menu(true);
+$('#mx').onclick = () => menu(false);
+$$('a', mnu).forEach(a => a.onclick = () => menu(false));
+addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
+$('#top2').onclick = () => toTop(false);
+
+/* ---------- hero slides (Figma Section 5: slides 2 and 3) ---------- */
+const SL1 = [['img/v1-hero.webp', 'Material handling', 'Aerial view of an industrial site at night', 'vid/hero-1.mp4'], ['img/hero-mineral.webp', 'Mineral processing', 'Red mineral terrain with a turquoise stream, from above'], ['img/hero-wind.webp', 'Wind energy', 'Wind turbine blade on a storage yard with a worker walking past', 'vid/hero-3.mp4']];
+const SL2 = [SL1[0], ['img/v2-hero.webp', SL1[1][1], SL1[1][2]], SL1[2]];
+const hero = { v1: { i: 0, t: 0 }, v2: { i: 1, t: 0 } };
+const pad = n => String(n + 1).padStart(2, '0');
+// build image stacks once
+const slEl = x => x[3]
+  ? `<video class="sl" src="${x[3]}" poster="${x[0]}" muted loop playsinline preload="auto" aria-label="${x[2]}"></video>`
+  : `<img class="sl" src="${x[0]}" alt="${x[2]}">`;
+$('#bg1 .pi').innerHTML = SL1.map(slEl).join('');
+$('#bg2').innerHTML = SL2.map(slEl).join('');
+// silent hero videos; keep the still as a fallback frame for the pixel transition
+$$('video.sl').forEach(v => { v.muted = true; v.defaultMuted = true; v._poster = new Image(); v._poster.src = v.poster; });
+$('#tabs1').innerHTML = SL1.map((x, i) => `<button class="tab" data-i="${i}"><p class="mono"></p><div class="trk"><i></i></div></button>`).join('');
+$$('#tabs1 .tab').forEach(b => b.onclick = () => slide('v1', +b.dataset.i, true));
+$$('.thumbs button').forEach((b, i) => b.onclick = () => slide('v2', i, true));
+function tabs1(i) {
+  $$('#tabs1 .tab').forEach((b, k) => {
+    const on = k === i;
+    b.classList.toggle('on', on);
+    b.style.width = on ? '220px' : '72px';
+    $('p', b).textContent = on ? `${pad(k)} ${SL1[k][1]}` : pad(k);
+    b.setAttribute('aria-current', on);
+    const bar = $('i', b); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+  });
+}
+function swapImg(stack, i, v) {
+  const imgs = $$('.sl', stack), nx = imgs[i], old = imgs[stack._cur ?? 0];
+  stack._cur = i;
+  playOnly(stack, [nx, old]);
+  const finish = () => {
+    if (stack._cur !== i) return;
+    nx.style.zIndex = (stack._z = (stack._z || 1) + 1); nx.classList.add('on');
+    imgs.forEach(im => { if (im !== nx) im.classList.remove('on'); });
+    playOnly(stack, [nx]);
+  };
+  if (RM || nx === old) { finish(); return; }
+  pixSwap(stack, nx, old, finish);
+}
+function slide(v, i, user) {
+  const h = hero[v];
+  i = (i + 3) % 3;
+  const same = h.i === i;
+  h.i = i;
+  clearTimeout(h.t);
+  if (v === 'v1') {
+    const sim = $('#sim1'), wasOn = !sim.classList.contains('off');
+    clearTimeout(h.st); clearTimeout(h.ht);
+    if (i !== 0) sim.classList.add('off');
+    if (!same) {
+      // leaving slide 1: let the popup fade out first, then change the picture
+      if (wasOn && i !== 0 && !RM) { const want = i; h.sw = setTimeout(() => { if (h.i === want) swapImg($('#bg1 .pi'), want, v); }, 750); }
+      else { clearTimeout(h.sw); swapImg($('#bg1 .pi'), i, v); }
+    }
+    tabs1(i);
+    if (i === 0) {
+      if (same || RM) sim.classList.remove('off');
+      else h.st = setTimeout(() => { if (h.i !== 0) return; sim.classList.remove('off'); if (sim.classList.contains('in')) $$('[data-scr]', sim).forEach(x => scramble(x, true)); }, Math.round(FX.px.dur * .8));
+    }
+    const hh = $('#hh1');
+    if (!same && hh.classList.contains('in')) { hh.style.setProperty('--d', '200ms'); hh.classList.add('rs'); void hh.offsetWidth; hh.classList.remove('rs'); }
+    if (i === 0) h.ht = setTimeout(() => { if (cur === 'v1' && h.i === 0) $('#sim1').classList.add('off'); }, 5900);
+    h.t = setTimeout(() => { if (cur === 'v1') slide('v1', i + 1); }, 7000);
+  } else {
+    if (!same) swapImg($('#bg2'), i, v);
+    $$('.thumbs button').forEach((b, k) => b.setAttribute('aria-current', k === i));
+    const lb = $('#lb2');
+    lb.dataset.txt = `${pad(i)} ${SL2[i][1]}`;
+    if (lb.classList.contains('in')) scramble(lb); else lb.textContent = lb.dataset.txt;
+    const l = $('.v2 .l19 i');
+    l.classList.remove('go'); void l.offsetWidth; l.classList.add('go');
+    h.t = setTimeout(() => { if (cur === 'v2') slide('v2', i + 1); }, 6000);
+  }
+}
+function heroStart(v) {
+  clearTimeout(hero.v1.t); clearTimeout(hero.v2.t);
+  const st = v === 'v1' ? 0 : 1, stack = v === 'v1' ? $('#bg1 .pi') : $('#bg2');
+  $$('.sl', stack).forEach((im, k) => { im.getAnimations().forEach(a => a.cancel()); im.classList.toggle('on', k === st); im.style.zIndex = ''; });
+  cancelAnimationFrame(stack._raf); if (stack._cv) stack._cv.style.opacity = 0;
+  stack._cur = st;
+  playOnly(stack, [$$('.sl', stack)[st]]);
+  playOnly(v === 'v1' ? $('#bg2') : $('#bg1 .pi'), []);
+  hero[v].i = st;
+  slide(v, st);
+}
+
+/* ---------- effect symbols (Found mark + symbols 1–4 from the brand zip) ---------- */
+const rrD = (w, h, r) => `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
+const SYMS = [
+  { id: 'logo', name: 'Found mark', w: 34.14, h: 40.64, d: $('#fl1').getAttribute('d') + ' ' + $('#fl2').getAttribute('d') },
+  { id: 's1', name: 'Symbol 1', w: 136, h: 136, d: rrD(136, 136, 32) },
+  { id: 's2', name: 'Symbol 2', w: 297, h: 146, d: rrD(297, 146, 32) },
+  { id: 's3', name: 'Symbol 3', w: 433, h: 282, d: 'M285.944 0.168108C327.889 0.168108 369.832 0.16263 411.779 0.184546C414.416 0.184546 417.089 0.151672 419.676 0.57355C427.229 1.80083 432.772 7.99749 432.8 15.9474C432.92 53.867 432.935 91.7868 432.766 129.706C432.73 138.456 425.923 145.195 417.387 145.535C410.711 145.798 404.029 145.655 397.351 145.655C318.897 145.677 240.443 145.672 161.995 145.721C146.348 145.732 134.476 154.855 131.171 169.434C130.496 172.404 130.365 175.559 130.36 178.628C130.282 206.296 130.287 233.959 130.261 261.629C130.25 274.313 123.305 281.752 111.25 281.775C80.3363 281.845 49.4225 281.857 18.5033 281.834C6.03529 281.823 0 275.369 0 262.242C0 230.02 -6.37193e-07 197.793 0.015689 165.566C0.015689 152.592 6.53735 145.809 19.0786 145.803C45.955 145.787 72.8313 145.825 99.7078 145.803C119.011 145.787 131.04 133.169 131.082 112.853C131.139 85.5134 131.777 58.1462 130.956 30.8337C130.318 9.66856 144.11 -0.220895 160.584 0.00374029C202.366 0.56807 244.162 0.190024 285.951 0.190024L285.944 0.168108Z' },
+  { id: 's4', name: 'Symbol 4', w: 342, h: 275, d: 'M244.746 133.598C219.079 133.598 193.409 133.598 167.743 133.598C148.24 133.598 135.951 146.457 135.93 167.031C135.899 196.162 135.956 225.293 135.93 254.424C135.914 267.886 129.653 274.429 116.898 274.433C83.8534 274.433 50.8088 274.433 17.759 274.412C5.86276 274.406 -0.00517112 268.117 3.41928e-06 255.487C0.0103525 221.639 0.00518238 187.785 0.020706 153.936C0.0258805 140.628 6.43196 133.976 19.1458 133.987C48.351 134.004 77.5509 134.053 106.756 133.998C125.576 133.965 137.581 121.139 137.586 101.311C137.586 79.5047 137.539 57.6931 137.684 35.887C137.834 13.1823 150.605 -0.010951 172.095 6.8205e-06C222.201 0.0219225 272.305 0.0164536 322.411 0.0274114C335.596 0.0274114 341.101 5.89532 341.106 19.9817C341.106 51.5512 341.106 83.1262 341.08 114.696C341.07 127.111 334.901 133.631 323.136 133.642C297.003 133.664 270.876 133.647 244.746 133.647V133.598Z' },
+];
+SYMS.forEach(s => s.p = new Path2D(s.d));
+const LOGO_W = 34.14, LOGO_H = 40.64, LOGO_P = SYMS[0].p;
+
+/* ---------- effect settings (saved in this browser) ---------- */
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) { } } };
+const FX0 = {
+  syms: ['logo'], mix: 'random',
+  px: { style: 'grow', dir: 'diag', motion: 'sweep', dur: 1200, max: 32, min: 6, fill: 100, band: 50,
+    gseed: 'center', gcell: 14, gtone: 70, grot: 30, gspeed: 100, gbg: 'photo', gcol: 'photo', gspark: 'off' },
+  f1: { rays: 'on', amt: 70, glow: 'on', float: 14, fspeed: 100 },
+  ft: { mode: 'logo', cell: 18, size: 76, bg: 2, rot: 76, every: 3, glow: 10, color: 'white', float: 10 },
+};
+let FX = (() => {
+  const f = JSON.parse(JSON.stringify(FX0));
+  try { const o = null; /* shared site: always the default settings */ if (o) return { ...f, ...o, px: { ...f.px, ...o.px }, ft: { ...f.ft, ...o.ft }, f1: { ...f.f1, ...o.f1 } }; } catch (_) { }
+  if (ls.get('found-footer') === 'logo') f.ft.mode = 'logo';
+  return f;
+})();
+if (FX.px.dir === 'grow') { FX.px.style = 'grow'; FX.px.dir = 'lr'; }
+const saveFX = () => ls.set('found-fx', JSON.stringify(FX));
+const selSyms = () => { const s = SYMS.filter(x => FX.syms.includes(x.id)); return s.length ? s : [SYMS[0]]; };
+const hash2 = (x, y) => { const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return n - Math.floor(n); };
+
+/* ---------- symbol-pixel slide transition (after endear-bp.netlify.app hover) ---------- */
+const srcOf = el => (el.tagName === 'VIDEO' && el.readyState < 2) ? el._poster : el;
+const srcSize = s => [s.videoWidth || s.naturalWidth || s.width || 1, s.videoHeight || s.naturalHeight || s.height || 1];
+function coverDraw(g, src, w, h) {
+  const [sw, sh] = srcSize(src), k = Math.max(w / sw, h / sh), dw = sw * k, dh = sh * k;
+  g.drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
+}
+// Where each cell sits along the chosen direction, 0 (first) to 1 (last).
+const DIRS = { lr: (u, v) => u, rl: (u, v) => 1 - u, tb: (u, v) => v, bt: (u, v) => 1 - v, diag: (u, v) => (u + v) / 2, center: (u, v) => Math.min(1, Math.hypot(u - .5, (v - .5) * .5625) / .574) };
+function pixSwap(stack, nx, old, done) {
+  if (FX.px.style === 'grow') return pixGrow(stack, nx, old, done);
+  if (FX.px.dir === 'all' || !DIRS[FX.px.dir]) return pixAll(stack, nx, old, done);
+  return pixWave(stack, nx, old, done);
+}
+function pxCanvas(stack, W, Hh) {
+  let cv = stack._cv;
+  if (!cv) { cv = stack._cv = D.createElement('canvas'); cv.className = 'pxc'; stack.appendChild(cv); stack._sm = D.createElement('canvas'); }
+  if (cv.width !== W) { cv.width = W; cv.height = Hh; }
+  cancelAnimationFrame(stack._raf);
+  return cv;
+}
+// "All at once": the whole picture coarsens into symbols, flips, then sharpens.
+function pixAll(stack, nx, old, done) {
+  const W = 960, Hh = 540, cv = pxCanvas(stack, W, Hh), g = cv.getContext('2d'), sm = stack._sm, sg = sm.getContext('2d', { willReadFrequently: true });
+  const t0 = performance.now(), DUR = FX.px.dur, cMin = Math.min(FX.px.min, FX.px.max), cMax = Math.max(FX.px.min, FX.px.max);
+  const sel = selSyms(), n = sel.length, fill = FX.px.fill / 100, bright = FX.mix === 'bright';
+  let swapped = false;
+  function frame(now) {
+    const t = cl((now - t0) / DUR), tri = 1 - Math.abs(2 * t - 1);
+    if (!swapped && t >= .5) { swapped = true; done(); }
+    const op = Math.min(1, tri * 3.2);
+    cv.style.opacity = op.toFixed(3);
+    if (op > .01) {
+      const c = Math.round(cMin + (1 - Math.pow(1 - tri, 3)) * (cMax - cMin)) / 2;
+      const cols = Math.ceil(W / c), rows = Math.ceil(Hh / c);
+      sm.width = cols; sm.height = rows;
+      let d = null;
+      try { coverDraw(sg, srcOf(t < .5 ? old : nx), cols, rows); d = sg.getImageData(0, 0, cols, rows).data; } catch (_) { }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, W, Hh); // no backdrop: the picture shows between the symbols
+      if (d) {
+        for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+          const i = (y * cols + x) * 4, r = d[i], gr = d[i + 1], b = d[i + 2];
+          const sy = sel[bright ? Math.min(n - 1, ((r * .3 + gr * .59 + b * .11) / 255 * n) | 0) : (hash2(x, y) * n) | 0];
+          const k = c * fill / Math.max(sy.w, sy.h);
+          g.fillStyle = `rgb(${r},${gr},${b})`;
+          g.setTransform(k, 0, 0, k, x * c + (c - sy.w * k) / 2, y * c + (c - sy.h * k) / 2);
+          g.fill(sy.p);
+        }
+        g.setTransform(1, 0, 0, 1, 0, 0);
+      }
+    }
+    if (t < 1) stack._raf = requestAnimationFrame(frame);
+    else cv.style.opacity = 0;
+  }
+  stack._raf = requestAnimationFrame(frame);
+}
+// Directional: a front of symbols travels across the picture.
+//  "Out and back": it covers the old slide from the start side, then pulls back to the
+//  start side and leaves the new slide behind.
+//  "One sweep": a band covers and uncovers in one pass, start side to far side.
+function pixWave(stack, nx, old, done) {
+  const W = 1280, Hh = 720, cv = pxCanvas(stack, W, Hh), g = cv.getContext('2d'), sm = stack._sm, sg = sm.getContext('2d', { willReadFrequently: true });
+  const fa = stack._fa || (stack._fa = D.createElement('canvas')), fb = stack._fb || (stack._fb = D.createElement('canvas'));
+  fa.width = fb.width = W; fa.height = fb.height = Hh;
+  const ga = fa.getContext('2d'), gb = fb.getContext('2d');
+  const c = Math.max(8, FX.px.max) * W / 1920, cols = Math.ceil(W / c), rows = Math.ceil(Hh / c);
+  const pos = new Float32Array(cols * rows), f = DIRS[FX.px.dir];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) pos[y * cols + x] = f((x + .5) / cols, (y + .5) / rows) * .85 + hash2(x + 7, y + 3) * .15;
+  const sel = selSyms(), n = sel.length, fill = FX.px.fill / 100, bright = FX.mix === 'bright', band = FX.px.band / 100, sweep = FX.px.motion === 'sweep';
+  const t0 = performance.now(), DUR = FX.px.dur;
+  let swapped = false;
+  sm.width = cols; sm.height = rows * 2;
+  function frame(now) {
+    const t = cl((now - t0) / DUR);
+    if (!sweep && !swapped && t >= .5) { swapped = true; done(); }
+    const sa = srcOf(old), sb = srcOf(nx);
+    coverDraw(ga, sa, W, Hh); coverDraw(gb, sb, W, Hh);
+    let d = null;
+    try { sg.clearRect(0, 0, cols, rows * 2); coverDraw(sg, sa, cols, rows); sg.save(); sg.translate(0, rows); coverDraw(sg, sb, cols, rows); sg.restore(); d = sg.getImageData(0, 0, cols, rows * 2).data; } catch (_) { }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+    g.drawImage(fa, 0, 0);
+    if (!sweep && t > .4) { g.globalAlpha = cl((t - .4) / .2); g.drawImage(fb, 0, 0); g.globalAlpha = 1; }
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const p = pos[y * cols + x];
+      let e, useB;
+      if (sweep) { const u = (t * (1 + 2 * band) - p) / band; e = cl(1 - Math.abs(u - 1)); useB = u >= 1; }
+      else { const fr = (t < .5 ? t * 2 : 2 - t * 2) * (1 + band); e = cl((fr - p) / band); useB = t >= .5; }
+      const X = x * c, Y = y * c;
+      if (sweep && useB) g.drawImage(useB ? fb : fa, X, Y, c, c, X, Y, c, c);
+      if (e <= .002) continue;
+      if (d) {
+        const i = ((useB ? rows : 0) * cols + y * cols + x) * 4, r = d[i], gr = d[i + 1], b = d[i + 2];
+        const sy = sel[bright ? Math.min(n - 1, ((r * .3 + gr * .59 + b * .11) / 255 * n) | 0) : (hash2(x, y) * n) | 0];
+        const k = c * fill * (.35 + .65 * e) / Math.max(sy.w, sy.h);
+        g.globalAlpha = Math.min(1, e * 2);
+        g.fillStyle = `rgb(${r},${gr},${b})`;
+        g.setTransform(k, 0, 0, k, X + (c - sy.w * k) / 2, Y + (c - sy.h * k) / 2);
+        g.fill(sy.p);
+        g.setTransform(1, 0, 0, 1, 0, 0);
+      }
+      g.globalAlpha = 1;
+    }
+    cv.style.opacity = 1;
+    if (t < 1) stack._raf = requestAnimationFrame(frame);
+    else { if (!swapped) { swapped = true; done(); } requestAnimationFrame(() => { cv.style.opacity = 0; }); }
+  }
+  stack._raf = requestAnimationFrame(frame);
+}
+// "Grow" (after the halftone-texture artifact): a halftone of symbols grows over the old
+//  slide from a seed point, with an elliptical front and a springy pop per symbol.
+//  Symbol size follows the new slide's brightness, so the texture already reads as the
+//  new picture. Then the texture recedes in the same order and leaves the clean new slide.
+//  "Out and back": the whole picture is covered before it recedes. "One sweep": it starts
+//  receding right behind the front.
+const popEase = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2; };
+const GROW_BG = { black: '#0b0d10', lime: '#baee23', white: '#f2f3ef' };
+const GROW_COL = { white: [242, 243, 239], lime: [186, 238, 35], black: [11, 13, 16] };
+function pixGrow(stack, nx, old, done) {
+  const W = 1280, Hh = 720, cv = pxCanvas(stack, W, Hh), g = cv.getContext('2d'), sm = stack._sm, sg = sm.getContext('2d', { willReadFrequently: true });
+  const fa = stack._fa || (stack._fa = D.createElement('canvas')), fb = stack._fb || (stack._fb = D.createElement('canvas')), fm = stack._fm || (stack._fm = D.createElement('canvas'));
+  fa.width = fb.width = fm.width = W; fa.height = fb.height = fm.height = Hh;
+  const ga = fa.getContext('2d'), gb = fb.getContext('2d'), gm = fm.getContext('2d');
+  if (!stack._ptr) { // remember where the pointer last was over the picture, for the "Pointer" seed
+    stack._ptr = [.5, .5];
+    stack.addEventListener('pointermove', e => { const r = stack.getBoundingClientRect(); stack._ptr = [cl((e.clientX - r.left) / r.width), cl((e.clientY - r.top) / r.height)]; });
+  }
+  const P = FX.px, c = Math.max(6, P.gcell) * W / 1920, cols = Math.ceil(W / c), rows = Math.ceil(Hh / c), N = cols * rows;
+  // seed point, in 0..1
+  const seed = P.gseed === 'random' ? [.15 + Math.random() * .7, .15 + Math.random() * .7] : P.gseed === 'pointer' ? stack._ptr : [.5, .5];
+  // elliptical distance: the front is an ellipse tilted -60deg, a bit wider than tall
+  const ROT = -60 * Math.PI / 180, cr = Math.cos(-ROT), sr = Math.sin(-ROT), RXY = 1.2;
+  const edist = (dx, dy) => { const u = dx * cr - dy * sr, v = (dx * sr + dy * cr) * RXY; return Math.hypot(u, v); };
+  const tc = new Float32Array(N);
+  let mx = 0;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const d = edist((x + .5) * c - seed[0] * W, (y + .5) * c - seed[1] * Hh) + hash2(x + 11, y + 5) * .12 * W;
+    tc[y * cols + x] = d; if (d > mx) mx = d;
+  }
+  for (let i = 0; i < N; i++) tc[i] /= mx;
+  // timeline (fractions of Duration): appear at A*tc, recede at R0 + A*tc, each pop takes pop
+  const DUR = P.dur * 100 / Math.max(20, P.gspeed), pop = Math.min(.24, 280 / DUR), sweep = P.motion === 'sweep', band = P.band / 100;
+  const A = sweep ? (1 - 2 * pop) / (1 + band * .6) : (1 - 2 * pop) / 2;
+  const R0 = sweep ? pop + band * .6 * A : A + pop;
+  // tone and colour of the new slide per cell (auto levels at the 2% and 98% points)
+  sm.width = cols; sm.height = rows;
+  let col = null, tone = new Float32Array(N).fill(.6);
+  const readNew = () => {
+    try {
+      coverDraw(sg, srcOf(nx), cols, rows); col = sg.getImageData(0, 0, cols, rows).data;
+      const L = new Float32Array(N);
+      for (let i = 0; i < N; i++) L[i] = (col[i * 4] * .299 + col[i * 4 + 1] * .587 + col[i * 4 + 2] * .114) / 255;
+      const srt = Float32Array.from(L).sort(), lo = srt[(N * .02) | 0], hi = Math.max(lo + .05, srt[(N * .98) | 0]);
+      for (let i = 0; i < N; i++) tone[i] = Math.pow(cl(((L[i] - lo) / (hi - lo) - .5) * 1.3 + .5), 1.1);
+    } catch (_) { col = null; }
+  };
+  readNew();
+  const sel = selSyms(), n = sel.length, fill = P.fill / 100, bright = FX.mix === 'bright', sv = P.gtone / 100, rot = P.grot * Math.PI / 180;
+  const sizeOf = k => (1 - sv) * .92 + sv * (.12 + .88 * k);
+  const bg = GROW_BG[P.gbg] || null, fixed = GROW_COL[P.gcol];
+  const SPARK = [[186, 238, 35], [242, 243, 239], [255, 106, 61]];
+  const t0 = performance.now();
+  let swapped = false, frameN = 0;
+  function frame(now) {
+    const t = cl((now - t0) / DUR);
+    if (!sweep && !swapped && t >= A + pop) { swapped = true; done(); }
+    if ((frameN++ & 7) === 0 && nx.tagName === 'VIDEO') readNew(); // keep up with a playing video
+    coverDraw(ga, srcOf(old), W, Hh); coverDraw(gb, srcOf(nx), W, Hh);
+    // base: the old slide, with the new one showing in every cell the texture has reached
+    // (photo background) or has already left (solid background)
+    gm.setTransform(1, 0, 0, 1, 0, 0); gm.globalCompositeOperation = 'source-over'; gm.clearRect(0, 0, W, Hh); gm.fillStyle = '#000';
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = y * cols + x, on = bg ? t >= R0 + A * tc[i] : t >= A * tc[i] + pop * .3;
+      if (on) gm.fillRect(Math.floor(x * c), Math.floor(y * c), Math.ceil(c) + 1, Math.ceil(c) + 1);
+    }
+    gm.globalCompositeOperation = 'source-in'; gm.drawImage(fb, 0, 0); gm.globalCompositeOperation = 'source-over';
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+    g.drawImage(fa, 0, 0); g.drawImage(fm, 0, 0);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = y * cols + x, ta = A * tc[i], tr = R0 + A * tc[i];
+      if (t <= ta || t >= tr + pop) continue;
+      const growing = t < ta + pop, a = growing ? popEase(cl((t - ta) / pop)) : t < tr ? 1 : (u => 1 - u * u * (3 - 2 * u))(cl((t - tr) / pop));
+      if (a <= .01) continue;
+      const X = x * c, Y = y * c;
+      if (bg) { g.globalAlpha = cl(a * 1.6); g.fillStyle = bg; g.fillRect(Math.floor(X), Math.floor(Y), Math.ceil(c) + 1, Math.ceil(c) + 1); g.globalAlpha = 1; }
+      let rgb = fixed || (col ? [col[i * 4], col[i * 4 + 1], col[i * 4 + 2]] : [242, 243, 239]);
+      if (!fixed && !bg) rgb = rgb.map(v => Math.min(255, v * .45 + 150)); // lift photo colour so it reads over the photo
+      if (P.gspark === 'on' && growing && a < 1) rgb = SPARK[(hash2(x + frameN, y) * 3) | 0];
+      const k0 = tone[i], sy = sel[bright ? Math.min(n - 1, (k0 * n) | 0) : (hash2(x, y) * n) | 0];
+      const k = c * fill * sizeOf(k0) * Math.max(0, a) / Math.max(sy.w, sy.h);
+      g.fillStyle = `rgb(${rgb[0] | 0},${rgb[1] | 0},${rgb[2] | 0})`;
+      g.setTransform(1, 0, 0, 1, X + c / 2, Y + c / 2); if (rot) g.rotate(rot); g.scale(k, k); g.translate(-sy.w / 2, -sy.h / 2);
+      g.fill(sy.p);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    cv.style.opacity = 1;
+    if (t < 1) stack._raf = requestAnimationFrame(frame);
+    else { if (!swapped) { swapped = true; done(); } requestAnimationFrame(() => { cv.style.opacity = 0; }); }
+  }
+  stack._raf = requestAnimationFrame(frame);
+}
+// Only the visible slide's video (and the one coming in) keeps playing.
+function playOnly(stack, keep) {
+  $$('video.sl', stack).forEach(v => { if (keep.includes(v)) { const p = v.play(); if (p) p.catch(() => { }); } else v.pause(); });
+}
+
+/* ---------- footer option: symbol field (after endear-bp.netlify.app footer) ---------- */
+// Shapes the field morphs between. Swap in real pictures later:
+// { img: 'img/shape-excavator.webp' } uses the picture's alpha, or its brightness if it has none.
+const FOOT_SHAPES = [{ draw: 'logo' }, { draw: 'gear' }, { draw: 'turbine' }, { draw: 'wrench' }];
+function drawShape(g, kind, w, h) {
+  g.fillStyle = '#fff';
+  const cx = w / 2, cy = h / 2, R = Math.min(w, h) * .46;
+  if (kind === 'logo') {
+    const k = (h * .92) / LOGO_H; g.setTransform(k, 0, 0, k, cx - LOGO_W * k / 2, h * .04); g.fill(LOGO_P); g.setTransform(1, 0, 0, 1, 0, 0);
+  } else if (kind === 'gear') {
+    g.beginPath();
+    const n = 12;
+    for (let i = 0; i < n * 2; i++) g.arc(cx, cy, i % 2 ? R * .8 : R, i / (n * 2) * Math.PI * 2, (i + 1) / (n * 2) * Math.PI * 2);
+    g.closePath(); g.fill();
+    g.globalCompositeOperation = 'destination-out';
+    g.beginPath(); g.arc(cx, cy, R * .34, 0, Math.PI * 2); g.fill();
+    g.globalCompositeOperation = 'source-over';
+  } else if (kind === 'turbine') {
+    const hx = cx, hy = h * .3;
+    g.beginPath(); g.moveTo(hx - R * .05, hy); g.lineTo(hx + R * .05, hy); g.lineTo(hx + R * .1, h); g.lineTo(hx - R * .1, h); g.closePath(); g.fill();
+    for (let b = 0; b < 3; b++) {
+      g.save(); g.translate(hx, hy); g.rotate(b * Math.PI * 2 / 3 - Math.PI / 2 + .3);
+      g.beginPath(); g.moveTo(0, -R * .06); g.quadraticCurveTo(R * .5, -R * .14, R * .95, -R * .02); g.lineTo(R * .95, R * .02); g.quadraticCurveTo(R * .4, R * .06, 0, R * .06); g.fill(); g.restore();
+    }
+    g.beginPath(); g.arc(hx, hy, R * .09, 0, Math.PI * 2); g.fill();
+  } else if (kind === 'wrench') {
+    g.save(); g.translate(cx, cy); g.rotate(-Math.PI / 4);
+    const L = R * 2, t = R * .22;
+    g.beginPath(); g.rect(-L * .42, -t / 2, L * .84, t); g.fill();
+    g.beginPath(); g.arc(-L * .42, 0, R * .36, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(L * .42, 0, R * .32, 0, Math.PI * 2); g.fill();
+    g.globalCompositeOperation = 'destination-out';
+    g.fillRect(-L * .42 - R * .4, -R * .11, R * .42, R * .22);
+    g.beginPath(); g.arc(L * .42, 0, R * .13, 0, Math.PI * 2); g.fill();
+    g.restore(); g.globalCompositeOperation = 'source-over';
+  }
+}
+const FIELD = { vis: false, run: false };
+function footerField() {
+  const cv = $('#fpc'); if (!cv) return;
+  const g = cv.getContext('2d');
+  // footer size, and the box the shapes are drawn in: as wide as the "Bring us one / hard
+  // decision." heading below it, and tall enough for the Found mark at that width
+  const FW = 1920, FH = 1080, BX = 60, BY = 61;
+  // the heading "hard decision." is about 380 design px wide (Figma); the Found mark fills that width
+  const BW = 380, BH = Math.round(BW * 40.64 / 34.14 / .92);
+  const measureBox = () => false;
+  let C, cols, rows, N, bx0, by0, bc, br, v, tg, dl, ang, rnd, masks, sprites = [];
+  let shape = 0, since = performance.now(), mx = -999, my = -999, sc = 1;
+  const mk = D.createElement('canvas'), mg = mk.getContext('2d', { willReadFrequently: true });
+  FOOT_SHAPES.forEach(s => { if (s.img) { s._im = new Image(); s._im.src = s.img; } });
+  function makeSprites() {
+    const col = FX.ft.color === 'lime' ? '#baee23' : '#ffffff', S = 64;
+    sprites = SYMS.map(s => {
+      const c = D.createElement('canvas'); c.width = c.height = S;
+      const x = c.getContext('2d'), k = S / Math.max(s.w, s.h);
+      x.fillStyle = col; x.setTransform(k, 0, 0, k, (S - s.w * k) / 2, (S - s.h * k) / 2); x.fill(s.p);
+      return c;
+    });
+  }
+  function mask(i) {
+    if (masks[i]) return masks[i];
+    const s = FOOT_SHAPES[i], m = new Float32Array(N);
+    mg.setTransform(1, 0, 0, 1, 0, 0); mg.clearRect(0, 0, bc, br);
+    if (s.draw) drawShape(mg, s.draw, bc, br);
+    else if (s._im && s._im.complete && s._im.naturalWidth) coverDraw(mg, s._im, bc, br);
+    else return null;
+    const d = mg.getImageData(0, 0, bc, br).data;
+    let alpha = false; for (let k = 3; k < d.length; k += 4) if (d[k] < 250) { alpha = true; break; }
+    for (let y = 0; y < br; y++) for (let x = 0; x < bc; x++) {
+      const k = (y * bc + x) * 4, lum = (d[k] * .3 + d[k + 1] * .59 + d[k + 2] * .11) / 255;
+      const val = s.draw ? d[k + 3] / 255 : alpha ? d[k + 3] / 255 * (lum * .6 + .4) : cl((lum - .25) * 1.6);
+      m[(y + by0) * cols + x + bx0] = val;
+    }
+    return (masks[i] = m);
+  }
+  function setShape(i) { const m = mask(i); if (!m) return false; tg.set(m); since = performance.now(); shape = i; return true; }
+  function build() {
+    measureBox();
+    C = FX.ft.cell; cols = Math.ceil(FW / C); rows = Math.ceil(FH / C); N = cols * rows;
+    bx0 = Math.floor(BX / C); by0 = Math.floor(BY / C); bc = Math.round(BW / C); br = Math.round(BH / C);
+    v = new Float32Array(N); tg = new Float32Array(N); dl = new Float32Array(N); ang = new Float32Array(N); rnd = new Float32Array(N);
+    for (let i = 0; i < N; i++) { ang[i] = (Math.random() - .5) * 2.4; dl[i] = Math.random(); rnd[i] = Math.random(); }
+    mk.width = bc; mk.height = br; masks = FOOT_SHAPES.map(() => null);
+    if (!setShape(shape)) setShape(0);
+    if (RM) v.set(tg);
+  }
+  function size() { sc = Math.min(1.5, Z * (devicePixelRatio || 1)); cv.width = Math.round(FW * sc); cv.height = Math.round(FH * sc); }
+  // one pass over the grid; draw() paints it, exportSVG() writes it out
+  function each(time, fn) {
+    const sel = selSyms().map(s => SYMS.indexOf(s)), n = sel.length, bright = FX.mix === 'bright';
+    const bg = FX.ft.bg / 100, sz = FX.ft.size / 100, rs = FX.ft.rot / 100, gl = FX.ft.glow;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = y * cols + x, px = x * C + C / 2, py = y * C + C / 2;
+      let a = v[i];
+      if (gl > 0 && mx > -999) { const dd = Math.hypot(px - mx, py - my); if (dd < gl) a = Math.max(a, (1 - dd / gl) * .7); }
+      const al = bg + a * (.94 - bg);
+      if (al < .01) continue;
+      const si = sel[bright ? Math.min(n - 1, (a * n) | 0) : (rnd[i] * n) | 0];
+      const s = C * sz * (.55 + a * .45);
+      const r = (ang[i] * (1 - a) + Math.sin(time * .8 + x * .3 + y * .2) * .12 * (1 - a)) * rs;
+      // floating: the lit shape bobs as a whole, and each symbol sways a little on its own
+      const fl = FX.ft.float * a;
+      const fx = fl ? (Math.sin(time * .55) * .5 + Math.sin(time * 1.3 + x * .45 + y * .3 + rnd[i] * 2) * .5) * fl : 0;
+      const fy = fl ? (Math.sin(time * .8 + 1) + Math.sin(time * 1.7 + y * .4 + x * .2 + rnd[i] * 3) * .45) * fl : 0;
+      fn(si, px + fx, py + fy, s, r, al);
+    }
+  }
+  function draw(t) {
+    if (!RM && t - since > FX.ft.every * 1000) { let n = shape; for (let k = 0; k < FOOT_SHAPES.length; k++) { n = (n + 1) % FOOT_SHAPES.length; if (setShape(n)) break; } }
+    const el = (t - since) / 1000;
+    for (let i = 0, x = 0; i < N; i++) {
+      x = i % cols;
+      if (RM || el > (x / cols) * .9 + dl[i] * .35) v[i] += (tg[i] - v[i]) * .14;
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, cv.width, cv.height);
+    each(t / 1000, (si, px, py, s, r, al) => {
+      const cs = Math.cos(r) * sc, sn = Math.sin(r) * sc;
+      g.globalAlpha = al;
+      g.setTransform(cs, sn, -sn, cs, px * sc, py * sc);
+      g.drawImage(sprites[si], -s / 2, -s / 2, s, s);
+    });
+    g.globalAlpha = 1;
+  }
+  function loop() {
+    if (FIELD.run) return;
+    FIELD.run = true;
+    requestAnimationFrame(function f(t) {
+      if (!FIELD.vis || FX.ft.mode !== 'logo') { FIELD.run = false; return; }
+      draw(t);
+      requestAnimationFrame(f);
+    });
+  }
+  function exportSVG() {
+    const col = FX.ft.color === 'lime' ? '#baee23' : '#ffffff', used = new Set(), out = [];
+    each(performance.now() / 1000, (si, px, py, s, r, al) => {
+      used.add(si);
+      out.push(`<use href="#${SYMS[si].id}" x="${(px - s / 2).toFixed(1)}" y="${(py - s / 2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}"${r ? ` transform="rotate(${(r * 180 / Math.PI).toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)})"` : ''} opacity="${al.toFixed(2)}"/>`);
+    });
+    const defs = [...used].map(i => `<symbol id="${SYMS[i].id}" viewBox="0 0 ${SYMS[i].w} ${SYMS[i].h}"><path d="${SYMS[i].d}"/></symbol>`).join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${FW}" height="${FH}" viewBox="0 0 ${FW} ${FH}"><rect width="${FW}" height="${FH}" fill="#0b0d10"/><defs>${defs}</defs><g fill="${col}">${out.join('')}</g></svg>`;
+  }
+  makeSprites(); build(); size();
+  addEventListener('resize', size);
+  const host = cv.parentElement;
+  host.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width * FW; my = (e.clientY - r.top) / r.height * FH; });
+  host.addEventListener('pointerleave', () => { mx = my = -999; });
+  new IntersectionObserver(es => { FIELD.vis = es[0].isIntersecting; if (FIELD.vis) { if (measureBox()) build(); loop(); } }).observe(cv);
+  Object.assign(FIELD, { build, makeSprites, loop, exportSVG });
+}
+footerField();
+
+/* ---------- V1 footer: light rays from the pointer to the logo (after voltlites.com) ---------- */
+// The logo is drawn again and again, scaled from the pointer out to its real size. Together
+// the copies make beams that fan from the pointer to every edge of the mark. Thin streaks go
+// to points on its outline, and a lime glow lights the part of the mark nearest the pointer.
+function footerRays() {
+  const sec = $('#v1foot'), cv = $('#rays'), g = cv.getContext('2d');
+  if (!sec || !cv) return;
+  const SW = 1920, SH = 1755, LX = 60, LY = 1051, LK = 443.79 / 34.14;
+  const logo = new Path2D(); logo.addPath(LOGO_P, new DOMMatrix([LK, 0, 0, LK, LX, LY]));
+  const glogo = $('.glogo', sec), glow = D.createElement('div');
+  glow.className = 'lglow';
+  const msk = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34.14 40.64' preserveAspectRatio='none'><path d='${SYMS[0].d}'/></svg>`)}")`;
+  glow.style.webkitMaskImage = msk; glow.style.maskImage = msk;
+  glogo.appendChild(glow);
+  // points along the outline, for the thin streaks
+  const pts = [];
+  ['#fl1', '#fl2'].forEach(id => {
+    const el = $(id); if (!el || !el.getTotalLength) return;
+    const L = el.getTotalLength(), n = Math.round(L / 1.6);
+    for (let i = 0; i < n; i++) { const q = el.getPointAtLength(i / n * L); pts.push([LX + q.x * LK, LY + q.y * LK]); }
+  });
+  let k = 1, px = 900, py = 1500, tx = px, ty = py, on = 0, want = 0, run = false;
+  function size() {
+    const r = sec.getBoundingClientRect(), w = Math.round(Math.min(2600, r.width * Math.min(2, devicePixelRatio || 1)));
+    if (w > 0 && cv.width !== w) { cv.width = w; cv.height = Math.round(w * SH / SW); }
+    k = cv.width / SW;
+  }
+  function frame() {
+    px += (tx - px) * .18; py += (ty - py) * .18; on += (want - on) * .1;
+    const W = cv.width, Hh = cv.height;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, Hh);
+    cv.style.opacity = on.toFixed(3);
+    if (on > .005) {
+      g.setTransform(k, 0, 0, k, 0, 0);
+      const amt = FX.f1.amt / 100;
+      if (FX.f1.rays === 'on') {
+        // far reach: the logo corner farthest from the pointer
+        const far = Math.max(...[[LX + ox, LY + oy], [LX + 444 + ox, LY + oy], [LX + ox, LY + 528 + oy], [LX + 444 + ox, LY + 528 + oy]].map(([x, y]) => Math.hypot(x - px, y - py)));
+        const gr = g.createRadialGradient(px, py, 0, px, py, far);
+        gr.addColorStop(0, 'rgba(40,170,160,0)'); gr.addColorStop(.2, 'rgba(40,170,160,.08)');
+        gr.addColorStop(.6, 'rgba(50,120,210,.14)'); gr.addColorStop(1, 'rgba(120,90,220,.2)');
+        g.fillStyle = gr; g.globalAlpha = amt;
+        const N = 64;
+        g.globalAlpha = amt * .5;
+        for (let i = 1; i <= N; i++) {
+          const s = i / N;
+          g.save(); g.translate(px, py); g.scale(s, s); g.translate(-px + ox, -py + oy); g.fill(logo); g.restore();
+        }
+        // thin streaks
+        g.lineWidth = 1; g.globalAlpha = amt * .55;
+        const lg = g.createRadialGradient(px, py, 0, px, py, far);
+        lg.addColorStop(0, 'rgba(60,190,190,0)'); lg.addColorStop(.5, 'rgba(60,170,200,.25)'); lg.addColorStop(1, 'rgba(120,110,220,.45)');
+        g.strokeStyle = lg; g.beginPath();
+        for (let i = 0; i < pts.length; i += 3) { g.moveTo(px, py); g.lineTo(pts[i][0], pts[i][1]); }
+        g.stroke();
+        g.globalAlpha = 1;
+      }
+    }
+    // glow on the logo: position in the logo's own box (design px)
+    glow.style.opacity = FX.f1.glow === 'on' ? on.toFixed(3) : 0;
+    glow.style.setProperty('--gx', (px - LX - ox).toFixed(1) + 'px'); glow.style.setProperty('--gy', (py - LY - oy).toFixed(1) + 'px');
+    if (want || on > .005) requestAnimationFrame(frame); else { run = false; cv.style.opacity = 0; glow.style.opacity = 0; }
+  }
+  const go = () => { if (!run) { run = true; requestAnimationFrame(frame); } };
+  sec.addEventListener('pointermove', e => {
+    if (RM || (FX.f1.rays !== 'on' && FX.f1.glow !== 'on')) return;
+    const r = sec.getBoundingClientRect();
+    tx = (e.clientX - r.left) / r.width * SW; ty = (e.clientY - r.top) / r.height * SH;
+    if (!want) { px = tx; py = ty; size(); }
+    want = 1; go();
+  });
+  sec.addEventListener('pointerleave', () => { want = 0; });
+  size(); addEventListener('resize', size);
+  // floating: the mark drifts slowly while the footer is on screen
+  const mark = $('svg', glogo);
+  let vis = false, floatRun = false, ox = 0, oy = 0;
+  function floatFrame(t) {
+    if (!vis || cur !== 'v1') { floatRun = false; return; }
+    const A = RM ? 0 : FX.f1.float, sp = FX.f1.fspeed / 100, s = t / 1000 * sp;
+    ox = A * (.45 * Math.sin(s * .55) + .2 * Math.sin(s * 1.3 + 1.7));
+    oy = A * (Math.sin(s * .8) * .8 + .25 * Math.sin(s * 1.9 + .6));
+    const tr = `translate3d(${ox.toFixed(2)}px,${oy.toFixed(2)}px,0)`;
+    mark.style.transform = tr; glow.style.transform = tr;
+    requestAnimationFrame(floatFrame);
+  }
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !floatRun) { floatRun = true; requestAnimationFrame(floatFrame); } }).observe(sec);
+}
+footerRays();
+
+/* ---------- settings FAB + panel (drag the button to move it) ---------- */
+const FXR = {
+  px: [['dur', 'Duration', 600, 3000, 100, 'ms'], ['band', 'Wave softness', 10, 100, 5, '%'], ['fill', 'Symbol size in cell', 40, 100, 1, '%']],
+  pix: [['max', 'Cell size (largest)', 16, 96, 2, 'px'], ['min', 'Smallest cell · All at once', 6, 40, 2, 'px']],
+  ft: [['cell', 'Cell size', 12, 44, 1, 'px'], ['size', 'Symbol size', 40, 100, 1, '%'], ['bg', 'Background symbols', 0, 30, 1, '%'], ['rot', 'Rotation', 0, 100, 1, '%'], ['every', 'Change shape every', 2, 12, .5, 's'], ['glow', 'Pointer glow', 0, 320, 10, 'px'], ['float', 'Floating', 0, 30, 1, 'px']],
+};
+const FXG = [['gcell', 'Cell size', 8, 40, 1, 'px'], ['gspeed', 'Speed', 40, 250, 10, '%'], ['gtone', 'Size by brightness', 0, 100, 5, '%'], ['grot', 'Symbol rotation', -90, 90, 5, '°']];
+const fxRange = (gp, [k, l, a, b, st, u]) => `<div class="rw"><label for="fx-${gp}-${k}">${l}</label><output id="fo-${gp}-${k}" data-u="${u}"></output><input type="range" id="fx-${gp}-${k}" data-g="${gp}" data-k="${k}" min="${a}" max="${b}" step="${st}"></div>`;
+const fxSeg = (gp, k, opts, lab) => `<div class="sg" role="group" aria-label="${lab}" data-g="${gp}" data-k="${k}">${opts.map(([val, l]) => `<button data-val="${val}">${l}</button>`).join('')}</div>`;
+const fxp = $('#fxp'), fab = $('#fxfab');
+fxp.innerHTML = `
+  <div class="hd"><b>Effect settings</b><button class="x" id="fxx" aria-label="Close">✕</button></div>
+  <h4>Symbols</h4>
+  <div class="syms">${SYMS.map(s => `<button class="sy" data-id="${s.id}" title="${s.name}" aria-label="${s.name}"><svg viewBox="0 0 ${s.w} ${s.h}"><path d="${s.d}"/></svg></button>`).join('')}</div>
+  <p class="note">Pick one or more. Used by the slide transition and the footer field.</p>
+  <h4>Mix</h4>
+  ${fxSeg('', 'mix', [['random', 'Random'], ['bright', 'By brightness']], 'How symbols mix')}
+  <p class="note">By brightness: darker spots get the first symbol you picked, brighter spots the last.</p>
+  <h4>Slide transition</h4>
+  ${fxSeg('px', 'style', [['pixel', 'A · Pixel symbols'], ['grow', 'B · Halftone grow']], 'Transition style')}
+  <p class="note" id="fxstylenote"></p>
+  <p class="lb">Motion</p>
+  ${fxSeg('px', 'motion', [['back', 'Out and back'], ['sweep', 'One sweep']], 'Motion')}
+  ${FXR.px.map(r => fxRange('px', r)).join('')}
+  <div id="fxpix">
+  <p class="lb">Direction</p>
+  ${fxSeg('px', 'dir', [['all', 'All'], ['lr', '→'], ['rl', '←'], ['tb', '↓'], ['bt', '↑'], ['diag', '↘'], ['center', '◎']], 'Direction').replace('class="sg"', 'class="sg dir"')}
+  ${FXR.pix.map(r => fxRange('px', r)).join('')}
+  <p class="note">All at once ignores Motion and direction: the whole picture coarsens into symbols and sharpens again.</p>
+  </div>
+  <div id="fxgrow">
+  <p class="lb">Start from</p>
+  ${fxSeg('px', 'gseed', [['center', 'Centre'], ['pointer', 'Pointer'], ['random', 'Random']], 'Grow start point')}
+  ${FXG.map(r => fxRange('px', r)).join('')}
+  <p class="lb">Background</p>
+  ${fxSeg('px', 'gbg', [['black', 'Black'], ['lime', 'Lime'], ['white', 'White'], ['photo', 'New slide']], 'Grow background')}
+  <p class="lb">Symbol colour</p>
+  ${fxSeg('px', 'gcol', [['photo', 'From photo'], ['white', 'White'], ['lime', 'Lime'], ['black', 'Black']], 'Grow symbol colour')}
+  <p class="lb">Sparkle on the front</p>
+  ${fxSeg('px', 'gspark', [['on', 'On'], ['off', 'Off']], 'Sparkle')}
+  </div>
+  <div class="act"><button class="bt" id="fxplay">Play transition</button></div>
+  <h4>Footer · V1</h4>
+  <p class="lb">Light rays from the pointer</p>
+  ${fxSeg('f1', 'rays', [['on', 'On'], ['off', 'Off']], 'Light rays')}
+  ${fxRange('f1', ['amt', 'Ray strength', 10, 100, 5, '%'])}
+  ${fxRange('f1', ['float', 'Logo floating', 0, 40, 1, 'px'])}
+  ${fxRange('f1', ['fspeed', 'Floating speed', 30, 250, 10, '%'])}
+  <p class="lb">Lime glow on the logo</p>
+  ${fxSeg('f1', 'glow', [['on', 'On'], ['off', 'Off']], 'Logo glow')}
+  <h4>Footer · V2</h4>
+  ${fxSeg('ft', 'mode', [['classic', 'Classic'], ['logo', 'Symbol field']], 'Footer style')}
+  ${FXR.ft.map(r => fxRange('ft', r)).join('')}
+  ${fxSeg('ft', 'color', [['white', 'White'], ['lime', 'Lime']], 'Symbol colour')}
+  <div class="act"><button class="bt" id="fxgo">View footer</button><button class="bt pri" id="fxcfg">Copy config</button><button class="bt" id="fxreset">Reset</button></div>
+  <p class="note" id="fxmsg" aria-live="polite"></p>`;
+const fxOut = (gp, k) => { const o = $(`#fo-${gp}-${k}`); if (o) o.textContent = FX[gp][k] + o.dataset.u; };
+function fxSync() {
+  $$('.sy', fxp).forEach(b => b.setAttribute('aria-pressed', FX.syms.includes(b.dataset.id)));
+  $$('input[type=range]', fxp).forEach(i => { i.value = FX[i.dataset.g][i.dataset.k]; fxOut(i.dataset.g, i.dataset.k); });
+  $$('.sg', fxp).forEach(sg => { const t = sg.dataset.g ? FX[sg.dataset.g] : FX; $$('button', sg).forEach(b => b.setAttribute('aria-pressed', b.dataset.val === t[sg.dataset.k])); });
+  D.documentElement.classList.toggle('fp-logo', FX.ft.mode === 'logo');
+  const gr = FX.px.style === 'grow';
+  $('#fxgrow').hidden = !gr; $('#fxpix').hidden = gr;
+  $('#fxstylenote').textContent = gr
+    ? 'B: a halftone of the picked symbols grows from a start point over the old slide, sized by the new slide\'s light and dark, then recedes to show it.'
+    : 'A: the picture breaks into symbol pixels that travel across in the chosen direction, then settle into the new slide.';
+  if (!fxp.hidden) fxPlace();
+}
+function fxApply(k) {
+  if (k === 'cell') FIELD.build && FIELD.build();
+  if (k === 'color') FIELD.makeSprites && FIELD.makeSprites();
+  if (k === 'mode' && FX.ft.mode === 'logo' && FIELD.vis) FIELD.loop();
+}
+$$('.sy', fxp).forEach(b => b.onclick = () => {
+  const id = b.dataset.id, on = FX.syms.includes(id);
+  if (on && FX.syms.length === 1) { $('#fxmsg').textContent = 'Keep at least one symbol on.'; return; }
+  FX.syms = on ? FX.syms.filter(x => x !== id) : SYMS.map(s => s.id).filter(x => x === id || FX.syms.includes(x));
+  saveFX(); fxSync();
+});
+$$('input[type=range]', fxp).forEach(i => i.oninput = () => { FX[i.dataset.g][i.dataset.k] = +i.value; fxOut(i.dataset.g, i.dataset.k); saveFX(); fxApply(i.dataset.k); });
+$$('.sg', fxp).forEach(sg => $$('button', sg).forEach(b => b.onclick = () => { (sg.dataset.g ? FX[sg.dataset.g] : FX)[sg.dataset.k] = b.dataset.val; saveFX(); fxSync(); fxApply(sg.dataset.k); }));
+$('#fxplay').onclick = () => slide(cur, hero[cur].i + 1, true);
+$('#fxgo').onclick = () => {
+  if (cur !== 'v2') show('v2');
+  setTimeout(() => { const y = D.documentElement.scrollHeight; lenis ? lenis.scrollTo(y, { duration: 2 }) : scrollTo({ top: y, behavior: 'smooth' }); }, 120);
+};
+$('#fxreset').onclick = () => { FX = JSON.parse(JSON.stringify(FX0)); saveFX(); FIELD.build && FIELD.build(); FIELD.makeSprites && FIELD.makeSprites(); fxSync(); fxApply('mode'); $('#fxmsg').textContent = 'Settings reset.'; };
+$('#fxcfg').onclick = async () => {
+  const txt = JSON.stringify(FX, null, 2), msg = $('#fxmsg');
+  try { await navigator.clipboard.writeText(txt); msg.textContent = 'Config copied as JSON.'; return; } catch (_) { }
+  try { // older fallback for views that block the clipboard API
+    const ta = D.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; D.body.appendChild(ta); ta.select();
+    const ok = D.execCommand('copy'); ta.remove();
+    if (ok) { msg.textContent = 'Config copied as JSON.'; return; }
+  } catch (_) { }
+  const dl = window.claude && claude.use ? await claude.use('downloads') : null;
+  if (!dl) { msg.textContent = 'Clipboard is blocked in this view, and saving a file is not available.'; return; }
+  try { await dl.save({ filename: 'found-effect-config.json', data: txt }); msg.textContent = 'Clipboard is blocked here, so the config was offered as a file.'; }
+  catch (e) { msg.textContent = 'The config was not saved.'; }
+};
+function fxPlace() {
+  const r = fab.getBoundingClientRect(), pw = fxp.offsetWidth, ph = fxp.offsetHeight;
+  let x = r.left + r.width / 2 > innerWidth / 2 ? r.right - pw : r.left;
+  let y = r.top + r.height / 2 > innerHeight / 2 ? r.top - ph - 10 : r.bottom + 10;
+  fxp.style.left = cl(x, 8, innerWidth - pw - 8) + 'px'; fxp.style.top = cl(y, 56, innerHeight - ph - 8) + 'px';
+}
+function fxOpen(o) { fxp.hidden = !o; fab.setAttribute('aria-expanded', o); if (o) { fxSync(); fxPlace(); } }
+$('#fxx').onclick = () => fxOpen(false);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !fxp.hidden) fxOpen(false); });
+{
+  let sx, sy, ox, oy, drag = false, down = false;
+  const pos = ls.get('found-fx-fab');
+  if (pos) { const [x, y] = pos.split(',').map(Number); fab.style.left = cl(x, 0, innerWidth - 56) + 'px'; fab.style.top = cl(y, 56, innerHeight - 56) + 'px'; fab.style.right = fab.style.bottom = 'auto'; }
+  fab.addEventListener('pointerdown', e => { down = true; drag = false; sx = e.clientX; sy = e.clientY; const r = fab.getBoundingClientRect(); ox = r.left; oy = r.top; fab.setPointerCapture(e.pointerId); });
+  fab.addEventListener('pointermove', e => {
+    if (!down) return;
+    if (!drag && Math.hypot(e.clientX - sx, e.clientY - sy) > 4) { drag = true; fab.classList.add('drag'); }
+    if (drag) {
+      fab.style.right = fab.style.bottom = 'auto';
+      fab.style.left = cl(ox + e.clientX - sx, 0, innerWidth - fab.offsetWidth) + 'px';
+      fab.style.top = cl(oy + e.clientY - sy, 48, innerHeight - fab.offsetHeight) + 'px';
+      if (!fxp.hidden) fxPlace();
+    }
+  });
+  fab.addEventListener('pointerup', () => {
+    down = false; fab.classList.remove('drag');
+    if (drag) ls.set('found-fx-fab', parseInt(fab.style.left) + ',' + parseInt(fab.style.top));
+    else fxOpen(fxp.hidden);
+  });
+  fab.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fxOpen(fxp.hidden); } });
+}
+fxSync();
+
+/* ---------- version switch ---------- */
+const REF = { v1: 'Motion modelled on zetta-joule.com', v2: 'Motion modelled on fob.wearemotto.com' };
+function show(v, replay) {
+  if (v !== 'v1' && v !== 'v2') v = 'v1';
+  const changed = v !== cur;
+  cur = v;
+  $('#v1').hidden = v !== 'v1'; $('#v2').hidden = v !== 'v2';
+  $('#b1').setAttribute('aria-pressed', v === 'v1'); $('#b2').setAttribute('aria-pressed', v === 'v2');
+  $('#ref').textContent = REF[v];
+  D.documentElement.classList.toggle('on-v2', v === 'v2');
+  menu(false);
+  if (changed || replay) {
+    toTop(true);
+    lastY = 0;
+    collect();
+    arm($('#' + v));
+    heroStart(v);
+    requestAnimationFrame(() => { measure(); tick(true); });
+  }
+  try { if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); } catch (e) {}
+}
+$$('.seg button[data-v]').forEach(b => b.onclick = () => show(b.dataset.v));
+$('#rp').onclick = () => show(cur, true);
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h === 'v1' || h === 'v2') show(h); });
+
+/* ---------- boot after fonts so line breaks match ---------- */
+$$('[data-roll]').forEach(rollify);
+D.addEventListener('click', e => {
+  const a = e.target.closest('a[href="#v1"],a[href="#v2"]');
+  if (!a) return;
+  e.preventDefault();
+  if (a.classList.contains('logo')) toTop(false);
+});
+const FL = ['300 160px "Hanken Grotesk"', '400 24px "Hanken Grotesk"', '500 60px "Hanken Grotesk"', '600 72px "Hanken Grotesk"', '400 14px "Geist"', '500 16px "JetBrains Mono"', '400 12px "IBM Plex Mono"'];
+const fontsIn = D.fonts ? Promise.all(FL.map(f => D.fonts.load(f).catch(() => 0))).then(() => D.fonts.ready) : Promise.resolve();
+const ready = Promise.race([fontsIn, new Promise(r => setTimeout(r, 2500))]);
+ready.then(() => {
+  for (const page of $$('.page')) {
+    page.hidden = false;
+    $$('[data-r=ch]', page).forEach(splitChars);
+    $$('[data-r=ln]', page).forEach(splitLines);
+    $$('[data-r=odo]', page).forEach(splitOdo);
+    prep(page);
+  }
+  const h = location.hash.slice(1);
+  cur = '';
+  show(h === 'v2' ? 'v2' : 'v1', true);
+  H.classList.add('ready');
+});
+}
+</script>
+</body>
+</html>
