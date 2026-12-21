@@ -813,7 +813,8 @@ function outReset(el) {
 }
 function logoIn(el) {
   if (RM) return;
-  el.animate([{ clipPath: 'inset(100% 0 0 0)', transform: 'translateY(80px)' }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }], { duration: 1600, easing: 'cubic-bezier(.77,0,.18,1)', fill: 'both' });
+  // negative side insets leave room for the floating drift, so the mark is never cropped at rest
+  el.animate([{ clipPath: 'inset(100% -80px -80px -80px)', transform: 'translateY(80px)' }, { clipPath: 'inset(-80px -80px -80px -80px)', transform: 'none' }], { duration: 1600, easing: 'cubic-bezier(.77,0,.18,1)', fill: 'both' });
 }
 
 /* ---------- reveal observer ---------- */
